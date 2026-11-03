@@ -1,0 +1,11 @@
+{
+  "name": "buddhism-reading-library",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "python3 scripts/serve.py --port 8766",
+    "test": "node --test tests/kyoto-gardens.test.mjs tests/catalogue-model.test.mjs tests/flashcards.test.mjs && python3 -m unittest discover -s tests -p catalogue_db_test.py",
+    "catalogue:export": "python3 scripts/catalogue_db.py export",
+    "catalogue:check": "python3 scripts/catalogue_db.py check"
+  }
+}

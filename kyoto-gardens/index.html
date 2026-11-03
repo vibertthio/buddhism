@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="京都100座庭園的互動地圖、照片與學習筆記，附創建、作庭、重建與修復年代及資料來源。">
+  <title>京都の庭園 100 — 年代與地圖</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
+  <link rel="stylesheet" href="map.css">
+  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script defer src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+  <script type="module" src="map.js"></script>
+</head>
+<body>
+  <main id="app">
+    <section id="workspace" aria-label="目錄視圖">
+      <nav class="view-tabs" aria-label="視圖切換">
+        <button data-view="map" aria-pressed="true">地圖</button>
+        <button data-view="sort" aria-pressed="false">排序表</button>
+        <button data-view="time" aria-pressed="false">時間分布</button>
+        <a href="flashcards/">影像卡 ↗</a>
+      </nav>
+      <section id="map-view" class="view-panel map-panel" aria-label="京都庭園地圖">
+        <div class="map-options"><label title="以 ↑ ↓ 或上／下一個瀏覽時，保留位置與縮放，只移動選取標記及提示。"><input id="keep-map-view" type="checkbox" checked> ↑↓ 固定地圖</label><label><input id="cluster-toggle" type="checkbox" checked> 合併鄰近標記</label><button id="fit-map">地圖總覽</button></div>
+        <div id="map"></div><p id="map-note">淺綠為約略位置</p>
+      </section>
+      <section id="sort-view" class="view-panel content-view" aria-label="排序表" hidden>
+        <div class="view-heading"><p class="eyebrow">CATALOGUE</p><h2>從不同年代，重新閱讀京都。</h2><p>依年代、名稱或宗派排序；宗派系統與支派分列。無可比較年份的項目置後。</p></div>
+        <p class="mobile-only comparison-note">點上方「排序與篩選」，切換年代、名稱或宗派排序。</p><div id="sort-table"></div>
+      </section>
+      <section id="time-view" class="view-panel content-view" aria-label="時間分布" hidden>
+        <div class="view-heading"><p class="eyebrow">THROUGH TIME</p><h2>庭園與寺院，落在時間的哪裡？</h2><p>每個目錄項目計一次，包含同寺不同庭園；不是京都所有寺院的統計。</p></div>
+        <div class="time-controls"><label>比較年代<select id="time-metric"><option value="built">創建／建造</option><option value="garden">庭園形成</option><option value="rebuilt">最近有年份的重建／修復</option></select></label><label>每組年數<select id="time-bin"><option value="50">50 年</option><option value="100" selected>100 年</option><option value="200">200 年</option></select></label><label class="check-label"><input type="checkbox" id="include-qualified" checked> 包含推定／寺傳</label></div>
+        <div id="time-chart"></div>
+      </section>
+    </section>
+    <div id="resizer" role="separator" tabindex="0" aria-label="調整目錄寬度" aria-orientation="vertical" aria-controls="side" aria-valuemin="300" aria-valuemax="800" aria-valuenow="480" title="拖曳調整寬度；聚焦後以左右鍵調整"></div>
+    <aside id="side" aria-label="庭園目錄">
+      <header>
+        <a class="home-link" href="../">← 佛學閱讀室</a>
+        <div class="heading"><h1>京都の庭園 <span id="total">100</span></h1><span class="edition">寺院與庭園資料庫</span></div>
+        <p class="intro">沿著庭園，讀一座城市的時間。</p>
+        <label class="sr-only" for="search">搜尋名稱、假名、年代、作庭家</label>
+        <input id="search" type="search" placeholder="搜尋名稱、かな、年代、作庭家…" autocomplete="off">
+        <button id="toggle-filters" class="mobile-only" aria-expanded="false" aria-controls="catalogue-options">排序與篩選 ▾</button>
+        <div id="catalogue-options"><div class="catalogue-controls"><label>排序<select id="sort-by"><option value="video">影片順序</option><option value="built">創建／建造年</option><option value="garden">庭園形成年</option><option value="rebuilt">最近重建／修復</option><option value="school">宗派系統</option><option value="name">名稱讀音</option></select></label><label>順序<select id="sort-direction"><option value="asc">由早到晚／正序</option><option value="desc">由晚到早／倒序</option></select></label><label class="school-select">宗派系統<select id="school-filter"><option value="all">全部宗派與場所</option></select></label></div>
+        <details id="filters"><summary>庭園風格篩選 <span id="active-filter">全部</span></summary><div id="chips"></div></details>
+        </div>
+        <div id="bucket-filter" hidden></div>
+        <p id="count" role="status">正在載入庭園…</p>
+        <p class="key-hint">↑ ↓ 逐一瀏覽目前排序 · 影片時間可直接開啟段落</p>
+      </header>
+      <section id="list" aria-label="庭園清單"></section>
+      <article id="detail" aria-label="庭園詳細資料" hidden></article>
+    </aside>
+  </main>
+  <noscript>此互動目錄需要 JavaScript。<a href="gardens.json">下載完整資料</a>。</noscript>
+</body>
+</html>

@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="description" content="用照片認識京都庭園與寺院，記錄每輪練習，依熟悉程度安排間隔複習。">
+  <title>庭園記憶 — 京都影像卡</title>
+  <link rel="stylesheet" href="practice.css"><script type="module" src="practice.js"></script>
+</head>
+<body>
+  <header class="site-header"><a class="brand" href="../">京都の庭園 <span>／ 庭園記憶</span></a><nav aria-label="練習導覽"><button data-view="home" aria-current="page">開始練習</button><button data-view="progress">我的進度</button><a href="../">回到地圖 ↗</a></nav></header>
+  <p id="notice" class="notice" role="status" hidden></p>
+  <main id="main"><p class="loading">正在整理影像卡…</p></main>
+  <footer class="site-footer"><span>練習紀錄儲存在這個瀏覽器 · 不需帳號</span><button id="export">匯出進度</button><button id="import-open">匯入備份</button><input id="import" type="file" accept="application/json,.json" hidden><a href="sources.html">照片與練習說明</a></footer>
+  <dialog id="import-dialog"><h2>匯入練習備份</h2><p id="import-description"></p><p>會取代此瀏覽器的練習紀錄。先匯出目前進度即可保留兩份。</p><div class="dialog-actions"><button id="import-cancel">取消</button><button id="import-confirm" class="primary">匯入這份備份</button></div></dialog>
+  <noscript>影像卡與進度記錄需要 JavaScript。</noscript>
+</body>
+</html>

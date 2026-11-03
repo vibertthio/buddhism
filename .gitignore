@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+.venv/
+.cache/
+__pycache__/
+*.pyc
+.DS_Store
+tmp/
+# Reproducible local video exports (audio, artwork, scripts remain tracked).
+output/video/
