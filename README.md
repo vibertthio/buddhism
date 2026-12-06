@@ -31,3 +31,25 @@ Explore the [live catalogue](https://vibertthio.com/buddhism/kyoto-gardens/) or 
 The site publishes from `main` through GitHub Pages. Practice history stays in each browser. Use Export on localhost and Import on the phone to transfer an existing history; it does not sync automatically. See the [catalogue editing guide](kyoto-gardens/README.md) for database and photograph maintenance.
 
 For local development, run `npm start` and open `http://127.0.0.1:8766/kyoto-gardens/`. Run `npm test` and `npm run catalogue:check` before publishing. No build step or API key is required.
+
+## Ryōan-ji in 3D and VR
+
+[Open the interactive garden](https://vibertthio.com/buddhism/ryoan-ji/). Explore the rock garden from the veranda, enter the hōjō and wooden pavilion, or visit the tsukubai court and Kyōyōchi Pond. Drag or pinch to explore on a phone. A headset browser with immersive WebXR can enter the same model at human scale. Trigger presses visit the next station, the left stick moves and the right stick turns.
+
+**Edit garden** changes the stone layout, moss, rake, walls, buildings and grounds. Select a rock in the site plan or double-click one in the 3D scene to edit it. Changes are saved in this browser. The JSON tab imports and exports a complete layout. Load original followed by Apply changes restores the published study.
+
+Each unit is one metre. The gravel bed is centred at the origin, Y is up, positive X points west and positive Z points north toward the veranda. Rotations and rake angles use degrees. Resizing the bed in the form moves the stone centres proportionally. In a JSON layout their coordinates are explicit.
+
+Use the browser console to change the model directly.
+
+```js
+const garden = window.ryoanji.getConfig();
+garden.sand.pattern = 'waves';
+garden.sand.spacing = 0.24;
+garden.stones[2].height = 1.45;
+garden.wall.pattern = 'strata';
+window.ryoanji.setConfig(garden);
+window.ryoanji.setView('pavilion');
+```
+
+The starting model follows the documented 250 m² gravel bed and the five stone groups. Rock forms, architecture and outer grounds are interpretive, with a compressed route to the pond. The field notes inside the viewer link to the plan and photographic references. The directional and local raking patterns build on [Vibert’s Karesansui experiment](https://github.com/vibertthio/karesansui). The site serves its own copy of Three.js r180 and OrbitControls under their [MIT licence](ryoan-ji/vendor/THREE-LICENSE.txt).
