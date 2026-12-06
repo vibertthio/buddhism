@@ -13,9 +13,38 @@
     <link rel="stylesheet" href="./garden.css" />
     <link rel="stylesheet" href="./studio.css" />
     <script type="importmap">
-      { "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/" } }
+      {
+        "imports": {
+          "three": "./vendor/three.module.min.js",
+          "three/addons/": "./vendor/",
+          "../garden-atlas/editor.js": "../garden-atlas/editor.js?v=0bc695e0cc77",
+          "../garden-atlas/navigation.js": "../garden-atlas/navigation.js?v=eac5145ccf90",
+          "../garden-atlas/parameters.js": "../garden-atlas/parameters.js?v=511e5f34e1c3",
+          "../garden-atlas/scene.js": "../garden-atlas/scene.js?v=c2db9019827e",
+          "../garden-atlas/viewer-ui.js": "../garden-atlas/viewer-ui.js?v=c83c5beae98f",
+          "./app.js": "./app.js?v=ea69a32a8fbe",
+          "./architecture-defaults.js": "./architecture-defaults.js?v=82fd8bd7508b",
+          "./architecture.js": "./architecture.js?v=9569726671e1",
+          "./composition.js": "./composition.js?v=d5cece2b0143",
+          "./config.js": "./config.js?v=3be6244bcfc3",
+          "./courtyard-defaults.js": "./courtyard-defaults.js?v=761187ba74f5",
+          "./courtyard.js": "./courtyard.js?v=9899ed3bbded",
+          "./editor.js": "./editor.js?v=0eb0f71a61cd",
+          "./environment-defaults.js": "./environment-defaults.js?v=e94d82b285a1",
+          "./environment.js": "./environment.js?v=85fcfd90af63",
+          "./garden-defaults.js": "./garden-defaults.js?v=a61ff60090b2",
+          "./garden.js": "./garden.js?v=c30752d2d128",
+          "./navigation.js": "./navigation.js?v=ab7ec27fccb1",
+          "./plan.js": "./plan.js?v=5da0b8f9796a",
+          "./pond-defaults.js": "./pond-defaults.js?v=dbdd93cb9e40",
+          "./pond.js": "./pond.js?v=5bea6cf10ebd",
+          "./raking.js": "./raking.js?v=ba8270aa434f",
+          "./scene.js": "./scene.js?v=6f53c18d2602",
+          "./studio.js": "./studio.js?v=b47fecbc79b9"
+        }
+      }
     </script>
-    <script type="module" src="./app.js"></script>
+    <script type="module" src="./app.js?v=ea69a32a8fbe"></script>
   </head>
   <body>
     <header class="masthead">
@@ -67,10 +96,7 @@
             <i data-icon="mouse"></i>
           </button>
           <div id="scene-error" hidden>
-            <p>
-              The 3D viewer needs WebGL 2. Enable hardware acceleration or open this page in a WebGL-capable
-              browser.
-            </p>
+            <p>The 3D scene could not load. You can browse the viewpoint previews or retry the live view.</p>
             <button id="retry">Try again</button>
           </div>
           <noscript><div class="noscript">Enable JavaScript to explore the garden in 3D.</div></noscript>

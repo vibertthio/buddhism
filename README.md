@@ -34,6 +34,8 @@ For local development, run `npm start` and open `http://127.0.0.1:8766/kyoto-gar
 
 ## Ryōan-ji in 3D and VR
 
+After editing either viewer’s JavaScript, run `python3 scripts/garden_modules.py --write` and commit the updated module URLs in both pages. `npm test` checks them before publication.
+
 [Open the interactive garden](https://vibertthio.com/buddhism/ryoan-ji/). Explore the rock garden from the veranda, enter the hōjō and wooden pavilion, or visit the tsukubai court and Kyōyōchi Pond. Drag or pinch to explore on a phone. A headset browser with immersive WebXR can enter the same model at human scale. Trigger presses visit the next station, the left stick moves and the right stick turns.
 
 The **Garden studio** generates repeatable studies of sanzon triads, receding ridges, open gravel and dry cascades. Choose a recipe and **Generate variation**, or enter a seed. In **Stones & groups**, select a stone on the plan, double-click one in 3D, or use the selector. You can add a companion, extend a group, place a triad or reclining pair, thin a group, or clear a whole group to open space. Undo and redo work across the studio and precision editor.

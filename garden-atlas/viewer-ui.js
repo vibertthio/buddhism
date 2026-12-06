@@ -120,11 +120,19 @@ export function setupViewerUI({ views, first, onView = () => {} }) {
       expanded();
     }
   });
-  function onLoss() {
+  function onLoss(cause) {
     viewer = undefined;
     support = false;
     setView(current);
-    $('#scene-error').hidden = false;
+    const errorPanel = $('#scene-error');
+    if (cause?.name === 'WebGLContextCreationError') {
+      errorPanel.querySelector('p').textContent =
+        'This tab could not start WebGL 2. You can explore the viewpoint previews or retry live 3D.';
+    } else if (cause?.type === 'webglcontextlost') {
+      errorPanel.querySelector('p').textContent =
+        'The browser interrupted the 3D graphics session. Reload to restart it.';
+    }
+    errorPanel.hidden = false;
     $('#render-status').textContent = 'Preview';
     $('#scene').style.visibility = 'hidden';
   }

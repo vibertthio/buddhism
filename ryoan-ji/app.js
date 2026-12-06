@@ -64,5 +64,5 @@ try {
   });
 } catch (e) {
   console.error('Garden viewer could not start.', e);
-  ui.onLoss();
+  ui.onLoss(e);
 }

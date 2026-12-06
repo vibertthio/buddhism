@@ -16,11 +16,33 @@
       {
         "imports": {
           "three": "../ryoan-ji/vendor/three.module.min.js",
-          "three/addons/": "../ryoan-ji/vendor/"
+          "three/addons/": "../ryoan-ji/vendor/",
+          "../garden-atlas/editor.js": "../garden-atlas/editor.js?v=0bc695e0cc77",
+          "../garden-atlas/navigation.js": "../garden-atlas/navigation.js?v=eac5145ccf90",
+          "../garden-atlas/parameters.js": "../garden-atlas/parameters.js?v=511e5f34e1c3",
+          "../garden-atlas/scene.js": "../garden-atlas/scene.js?v=c2db9019827e",
+          "../garden-atlas/viewer-ui.js": "../garden-atlas/viewer-ui.js?v=c83c5beae98f",
+          "../ryoan-ji/architecture-defaults.js": "../ryoan-ji/architecture-defaults.js?v=82fd8bd7508b",
+          "../ryoan-ji/architecture.js": "../ryoan-ji/architecture.js?v=9569726671e1",
+          "../ryoan-ji/garden-defaults.js": "../ryoan-ji/garden-defaults.js?v=a61ff60090b2",
+          "../ryoan-ji/garden.js": "../ryoan-ji/garden.js?v=c30752d2d128",
+          "../ryoan-ji/raking.js": "../ryoan-ji/raking.js?v=ba8270aa434f",
+          "./app.js": "./app.js?v=4fb000c652c0",
+          "./buildings.js": "./buildings.js?v=dd77e8b6bfc8",
+          "./config.js": "./config.js?v=4d66fc8eb38e",
+          "./dragons.js": "./dragons.js?v=991d4b69b359",
+          "./gardens.js": "./gardens.js?v=c84401024bd9",
+          "./layout.js": "./layout.js?v=d7c0af0b6502",
+          "./plan.js": "./plan.js?v=f3f122346f77",
+          "./planting.js": "./planting.js?v=c78df688b51a",
+          "./scene.js": "./scene.js?v=e3c52889479b",
+          "./stations.js": "./stations.js?v=841e141f0336",
+          "./teahouse.js": "./teahouse.js?v=b2511f472789",
+          "./world.js": "./world.js?v=559fc5848d99"
         }
       }
     </script>
-    <script type="module" src="./app.js"></script>
+    <script type="module" src="./app.js?v=4fb000c652c0"></script>
   </head>
   <body>
     <header class="masthead">
@@ -72,10 +94,7 @@
             <i data-icon="mouse"></i>
           </button>
           <div id="scene-error" hidden>
-            <p>
-              The 3D viewer needs WebGL 2. Enable hardware acceleration or open this page in a WebGL-capable
-              browser.
-            </p>
+            <p>The 3D scene could not load. You can browse the viewpoint previews or retry the live view.</p>
             <button id="retry">Try again</button>
           </div>
           <noscript><div class="noscript">Enable JavaScript to explore the garden in 3D.</div></noscript>

@@ -79,5 +79,5 @@ try {
   await ui.mount(createViewer, { config });
 } catch (error) {
   console.error('Temple viewer could not start.', error);
-  ui.onLoss();
+  ui.onLoss(error);
 }

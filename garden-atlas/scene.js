@@ -19,12 +19,22 @@ export function createAtlasViewer(
   { canvas, config, onViewChange, onXRChange, onStatus, onStone, onReady, onLoss },
   site
 ) {
-  const renderer = new THREE.WebGLRenderer({
-    canvas,
-    antialias: true,
-    alpha: false,
-    powerPreference: 'high-performance',
-  });
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: true,
+      alpha: false,
+      powerPreference: 'high-performance',
+    });
+  } catch (cause) {
+    if (!canvas.getContext('webgl2')) {
+      const error = new Error('Could not create a WebGL 2 context on the scene canvas.', { cause });
+      error.name = 'WebGLContextCreationError';
+      throw error;
+    }
+    throw cause;
+  }
   renderer.setPixelRatio(Math.min(1.7, window.devicePixelRatio || 1));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -133,7 +143,7 @@ export function createAtlasViewer(
   canvas.addEventListener('webglcontextlost', (e) => {
     e.preventDefault();
     renderer.setAnimationLoop(null);
-    onLoss();
+    onLoss(e);
   });
   const lastWorld = new THREE.Matrix4(),
     lastProjection = new THREE.Matrix4();
