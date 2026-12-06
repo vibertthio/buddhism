@@ -1,3 +1,4 @@
+import { readSection } from '../garden-atlas/parameters.js';
 import { gardenDefaults } from './garden-defaults.js';
 import { architectureDefaults } from './architecture-defaults.js';
 import { environmentDefaults } from './environment-defaults.js';
@@ -19,12 +20,34 @@ const seed = () => numeric('Shape seed', 1, 2147483646, '', 1);
 export const fields = {
   garden: { width: numeric('Width', 12, 48), depth: numeric('Depth', 5, 25) },
   sand: {
-    pattern: choice('Rake pattern', { islands: 'Island contours', parallel: 'Parallel lines', waves: 'Waves' }),
+    pattern: choice('Rake pattern', {
+      ryoanji: 'Ryōan-ji double collar',
+      islands: 'Island ripples',
+      parallel: 'Parallel lines',
+      waves: 'Waves',
+      stream: 'Flowing stream',
+      crosswise: 'Crosswise raking',
+    }),
+    islandWidth: { ...numeric('Island collar width', 0, 3), fallback: 0.78 },
+    perimeterWidth: { ...numeric('Perimeter band width', 0, 3), fallback: 0.62 },
     spacing: numeric('Ridge spacing', 0.08, 0.65),
     angle: numeric('Rake angle', -360, 360, '°'),
   },
-  moss: { enabled: { label: 'Grow moss', boolean: true }, margin: numeric('Moss margin', 0.02, 1.2) },
+  moss: {
+    style: {
+      ...choice('Moss treatment', {
+        islands: 'Continuous islands',
+        patches: 'Broken patches',
+        feet: 'At stone feet',
+        bare: 'Bare gravel',
+      }),
+      fallback: 'islands',
+    },
+    enabled: { label: 'Grow moss', boolean: true },
+    margin: numeric('Moss margin', 0.02, 1.2),
+  },
   stone: {
+    moss: { label: 'Moss at this stone', boolean: true, fallback: true },
     group: numeric('Group', 1, 32, '', 1),
     x: numeric('Position X', -24, 24),
     z: numeric('Position Z', -12.5, 12.5),
@@ -83,41 +106,6 @@ export const fields = {
     seed: { ...seed(), label: 'Woodland seed' },
   },
 };
-
-function readSection(value, schema, location) {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw Error('Missing ' + location + '.');
-  const result = {};
-  for (const [key, field] of Object.entries(schema)) {
-    const item = value[key];
-    const name = location + '.' + key;
-    if (field.options) {
-      if (typeof item !== 'string' || !Object.hasOwn(field.options, item))
-        throw Error('Choose a supported value for ' + name + '.');
-    } else if (field.boolean) {
-      if (typeof item !== 'boolean') throw Error(name + ' must be true or false.');
-    } else {
-      if (
-        !Number.isFinite(item) ||
-        item < field.min ||
-        item > field.max ||
-        (field.step === 1 && !Number.isInteger(item))
-      ) {
-        throw Error(
-          name +
-            ' must be ' +
-            (field.step === 1 ? 'an integer' : 'a number') +
-            ' between ' +
-            field.min +
-            ' and ' +
-            field.max +
-            '.'
-        );
-      }
-    }
-    result[key] = item;
-  }
-  return result;
-}
 
 export function validateConfig(value) {
   if (value?.version !== 1) throw Error('This editor expects a version 1 garden layout.');

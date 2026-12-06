@@ -834,4 +834,4 @@ export function createArchitecture(config) {
   return b.finish();
 }
 
-export { Joinery, boardFloor, makeMaterials, noise, texture, timberBetween };
+export { Joinery, boardFloor, hipRoof, makeMaterials, noise, shoji, texture, timberBetween };

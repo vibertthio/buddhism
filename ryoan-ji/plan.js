@@ -1,29 +1,27 @@
-import { islandsFor } from './garden.js';
+import { gardenShapes } from './garden.js';
+import { rakePlanImage } from './raking.js';
 
 const tau = Math.PI * 2;
-
-export function drawBrand(canvas) {
-  const ctx = canvas.getContext('2d');
-  const s = canvas.width;
-  ctx.fillStyle = '#344936';
-  ctx.beginPath();
-  ctx.arc(s / 2, s / 2, s / 2 - 2, 0, tau);
-  ctx.fill();
-  ctx.clip();
-  ctx.strokeStyle = '#e9eadc';
-  ctx.lineWidth = 2.5;
-  for (let r = 7; r < 100; r += 9) {
-    ctx.beginPath();
-    ctx.ellipse(22, 54, r, 0.68 * r, -0.52, 0, tau);
-    ctx.stroke();
-  }
-}
 
 export function createPlan(canvas, pick) {
   const ctx = canvas.getContext('2d');
   let model,
     station,
+    selected,
+    surface,
     targets = [];
+  function gardenSurface(model, width, height) {
+    if (surface?.model === model && surface.width === width && surface.height === height) return surface;
+    const shapes = gardenShapes(model.stones, model.moss);
+    const drawing = document.createElement('canvas');
+    drawing.width = width;
+    drawing.height = height;
+    drawing
+      .getContext('2d')
+      .putImageData(rakePlanImage(model.garden, model.sand, shapes, width, height), 0, 0);
+    surface = { model, shapes, drawing, width, height };
+    return surface;
+  }
   function paint() {
     if (!model) return;
     const bounds = canvas.getBoundingClientRect();
@@ -34,7 +32,7 @@ export function createPlan(canvas, pick) {
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const { garden, stones, pavilion, veranda, sand, moss } = model;
+    const { garden, stones, pavilion, veranda } = model;
     const halfWidth = garden.width / 2,
       halfDepth = garden.depth / 2;
     const scale = Math.min(
@@ -62,7 +60,14 @@ export function createPlan(canvas, pick) {
       ctx.lineTo(px(x2), py(z2));
       ctx.stroke();
     };
-    rect(-halfWidth - 0.24, -halfDepth - 0.24, garden.width + 0.48, garden.depth + 0.48, '#c0b59a', '#777d6d');
+    rect(
+      -halfWidth - 0.24,
+      -halfDepth - 0.24,
+      garden.width + 0.48,
+      garden.depth + 0.48,
+      '#c0b59a',
+      '#777d6d'
+    );
     rect(-halfWidth, -halfDepth, garden.width, garden.depth, '#eeeee0', '#9da18d');
     rect(
       -halfWidth - pavilion.width - 0.32,
@@ -77,49 +82,37 @@ export function createPlan(canvas, pick) {
       line(x, halfDepth + 0.27, x, halfDepth + veranda.depth + 0.23, '#b4a289', 0.5);
     for (let z = halfDepth + veranda.depth; z > halfDepth + veranda.depth - pavilion.depth + 0.2; z -= 0.56)
       line(-halfWidth - pavilion.width - 0.3, z, -halfWidth - 0.34, z, '#b4a289', 0.5);
+    const surface = gardenSurface(
+      model,
+      Math.max(1, Math.min(960, Math.round(garden.width * scale * dpr))),
+      Math.max(1, Math.min(640, Math.round(garden.depth * scale * dpr)))
+    );
+    ctx.drawImage(
+      surface.drawing,
+      px(-halfWidth),
+      py(-halfDepth),
+      garden.width * scale,
+      garden.depth * scale
+    );
     ctx.save();
     ctx.beginPath();
     ctx.rect(px(-halfWidth), py(-halfDepth), garden.width * scale, garden.depth * scale);
     ctx.clip();
-    ctx.translate(cx, cy);
-    ctx.rotate((-sand.angle * Math.PI) / 180);
-    ctx.strokeStyle = '#c5c8b3';
-    ctx.lineWidth = 0.5;
-    const span = scale * (garden.width + garden.depth);
-    for (let z = -span; z < span; z += Math.max(2.6, sand.spacing * scale * 2.1)) {
+    for (const { outline } of surface.shapes.mossIslands) {
       ctx.beginPath();
-      ctx.moveTo(-span, z);
-      if (sand.pattern === 'waves') {
-        for (let x = -span; x <= span; x += 4) ctx.lineTo(x, z + Math.sin(x * 0.05) * 3.6);
-      } else ctx.lineTo(span, z);
+      outline.forEach((p, i) => (i ? ctx.lineTo(px(p.x), py(p.z)) : ctx.moveTo(px(p.x), py(p.z))));
+      ctx.closePath();
+      ctx.fillStyle = '#aab58a';
+      ctx.fill();
+      ctx.lineWidth = 0.5;
+      ctx.strokeStyle = '#899874';
       ctx.stroke();
     }
     ctx.restore();
-    const islands = islandsFor(stones, moss.enabled ? moss.margin : 0.04);
-    for (const { outline } of islands) {
-      const shore = new Path2D();
-      outline.forEach((p, i) => (i ? shore.lineTo(px(p.x), py(p.z)) : shore.moveTo(px(p.x), py(p.z))));
-      shore.closePath();
-      ctx.lineJoin = 'round';
-      if (sand.pattern === 'islands') {
-        for (let j = 2; j >= 1; j--) {
-          ctx.lineWidth = j * 3.5;
-          ctx.strokeStyle = '#afb59d';
-          ctx.stroke(shore);
-          ctx.lineWidth = j * 3.5 - 1.2;
-          ctx.strokeStyle = '#eeeee0';
-          ctx.stroke(shore);
-        }
-      }
-      if (moss.enabled) {
-        ctx.fillStyle = '#a9b288';
-        ctx.fill(shore);
-        ctx.lineWidth = 0.65;
-        ctx.strokeStyle = '#939e75';
-        ctx.stroke(shore);
-      }
-    }
-    targets = stones.map((s, i) => {
+    // Keep the selected footprint visible even when an edited layout overlaps two stones.
+    const drawOrder = stones.map((_, i) => i).sort((a, b) => Number(a === selected) - Number(b === selected));
+    targets = drawOrder.map((i) => {
+      const s = stones[i];
       ctx.save();
       ctx.translate(px(s.x), py(s.z));
       ctx.rotate((-s.rotation * Math.PI) / 180);
@@ -133,7 +126,16 @@ export function createPlan(canvas, pick) {
         else ctx.lineTo(x, z);
       }
       ctx.closePath();
-      ctx.fillStyle = '#4b5145';
+      ctx.fillStyle = i === selected ? '#a34e33' : '#4b5145';
+      if (i === selected) {
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = 3.5;
+        ctx.strokeStyle = '#f9f3dd';
+        ctx.stroke();
+        ctx.lineWidth = 1.75;
+        ctx.strokeStyle = '#9e4d34';
+        ctx.stroke();
+      }
       ctx.fill();
       ctx.restore();
       return { x: px(s.x), y: py(s.z), i };
@@ -190,7 +192,9 @@ export function createPlan(canvas, pick) {
         garden.depth +
         ' metre garden with ' +
         stones.length +
-        ' stones. Select a stone to edit it.'
+        ' stones. ' +
+        (Number.isInteger(selected) && stones[selected] ? 'Stone ' + (selected + 1) + ' selected. ' : '') +
+        'Select a stone to edit it.'
     );
   }
   canvas.addEventListener('click', (e) => {
@@ -204,9 +208,10 @@ export function createPlan(canvas, pick) {
     if (Math.hypot(nearest.x - x, nearest.y - y) < 13) pick(nearest.i);
   });
   new ResizeObserver(paint).observe(canvas);
-  return (config, view) => {
+  return (config, view, selectedStone = null) => {
     model = config;
     station = view;
+    selected = selectedStone;
     paint();
   };
 }

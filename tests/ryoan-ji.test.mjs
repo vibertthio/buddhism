@@ -25,6 +25,26 @@ test('edits produce independent, validated geometry in metres', () => {
   assert.deepEqual(edited, model);
 });
 
+test('v1 layouts saved before rake widths and moss treatments keep their edits', () => {
+  for (const pattern of ['islands', 'parallel', 'waves']) {
+    const saved = structuredClone(original);
+    saved.sand = { pattern, spacing: 0.23, angle: 37 };
+    saved.moss = { enabled: false, margin: 0.42 };
+    saved.stones = saved.stones.map(({ moss, ...stone }) => stone);
+    saved.stones[0].x += 0.37;
+    const restored = validateConfig(JSON.parse(JSON.stringify(saved)));
+    assert.deepEqual(restored.sand, { ...saved.sand, islandWidth: 0.78, perimeterWidth: 0.62 });
+    assert.deepEqual(restored.moss, { ...saved.moss, style: 'islands' });
+    assert.deepEqual(
+      restored.stones,
+      saved.stones.map((stone) => ({ ...stone, moss: true }))
+    );
+    restored.stones[4].moss = false;
+    assert.deepEqual(validateConfig(JSON.parse(JSON.stringify(restored))), restored);
+    assert.equal(saved.stones[4].moss, undefined);
+  }
+});
+
 test('a malformed imported layout cannot reach the geometry builders', () => {
   for (const change of [
     (m) => {

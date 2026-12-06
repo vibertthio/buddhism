@@ -11,6 +11,7 @@
     <title>Ryōan-ji · Kyoto Garden Atlas</title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="./garden.css" />
+    <link rel="stylesheet" href="./studio.css" />
     <script type="importmap">
       { "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/" } }
     </script>
@@ -23,6 +24,7 @@
           ><canvas id="brand-mark" width="76" height="76" aria-hidden="true"></canvas>Kyoto Garden Atlas</a
         >
         <nav aria-label="Atlas">
+          <a class="sister-site" href="../kennin-ji/">Kennin-ji <i data-icon="external"></i></a>
           <a class="catalogue-link" href="../kyoto-gardens/">Garden catalogue <i data-icon="external"></i></a
           ><button class="notes-link" data-notes><i data-icon="book"></i> Field notes</button>
         </nav>
@@ -56,7 +58,12 @@
             <span class="scene-jp" id="view-jp" lang="ja">縁側</span>
             <h2 id="view-name">Viewing veranda</h2>
           </div>
-          <button class="glass icon help" id="help" aria-label="Navigation controls" title="Navigation controls">
+          <button
+            class="glass icon help"
+            id="help"
+            aria-label="Navigation controls"
+            title="Navigation controls"
+          >
             <i data-icon="mouse"></i>
           </button>
           <div id="scene-error" hidden>
@@ -68,37 +75,89 @@
           </div>
           <noscript><div class="noscript">Enable JavaScript to explore the garden in 3D.</div></noscript>
         </section>
-        <aside class="inspector" aria-labelledby="inspector-title">
-          <div class="inspector-head"><span class="eyebrow">Garden inspector</span><i data-icon="layers"></i></div>
-          <h2 id="inspector-title">Site plan</h2>
-          <canvas
-            id="map"
-            width="650"
-            height="330"
-            role="img"
-            aria-label="Plan of the garden and its five stone groups"
-          ></canvas>
-          <div class="legend">
-            <span><b class="legend-stone"></b>Stone</span><span><b class="legend-moss"></b>Moss</span
-            ><span><b class="legend-deck"></b>Veranda</span>
+        <aside class="inspector studio" aria-labelledby="inspector-title">
+          <div class="studio-head">
+            <h2 id="inspector-title">Garden studio</h2>
+            <div class="history">
+              <button id="undo" class="icon" aria-label="Undo last edit" title="Undo last edit" disabled>
+                <i data-icon="undo"></i>
+              </button>
+              <button id="redo" class="icon" aria-label="Redo edit" title="Redo edit" disabled>
+                <i data-icon="redo"></i>
+              </button>
+            </div>
           </div>
-          <dl class="facts">
-            <div>
-              <dt>Gravel bed</dt>
-              <dd id="size">25 × 10 m</dd>
+          <canvas id="map" width="650" height="285" role="img" aria-label="Current stone layout"></canvas>
+          <div class="map-caption">
+            <span id="count">15 stones · 5 groups</span><span id="size">25 × 10 m</span>
+          </div>
+          <div class="studio-tabs" role="group" aria-label="Garden design tools">
+            <button data-studio-tab="layout" aria-pressed="true">Compose</button
+            ><button data-studio-tab="stones" aria-pressed="false">Stones &amp; groups</button
+            ><button data-studio-tab="surface" aria-pressed="false">Surface</button>
+          </div>
+          <section id="layout-tools" class="tool-pane" aria-label="Compose a layout">
+            <label class="studio-field">Layout recipe<select id="recipe"></select></label>
+            <p class="tool-description" id="recipe-description"></p>
+            <button class="primary generate" id="generate">
+              <i data-icon="shuffle"></i>Generate variation
+            </button>
+            <details class="seed-details">
+              <summary>Repeat a seed <small id="last-seed"></small></summary>
+              <form id="seed-form">
+                <label class="sr-only" for="seed">Layout seed</label
+                ><input
+                  id="seed"
+                  inputmode="numeric"
+                  type="number"
+                  min="1"
+                  max="2147483646"
+                  step="1"
+                  value="1"
+                  required
+                />
+                <button class="plain-action">Use seed</button>
+              </form>
+            </details>
+          </section>
+          <section id="stone-tools" class="tool-pane" aria-label="Work with stones and groups" hidden>
+            <p class="pick-note">Pick a stone on the plan or choose one below.</p>
+            <label class="studio-field">Working stone<select id="working-stone"></select></label>
+            <div class="operation-set">
+              <label for="stone-operation">Stone action</label>
+              <div>
+                <select id="stone-operation"></select
+                ><button data-do="stone-operation">Apply</button>
+              </div>
             </div>
-            <div>
-              <dt>Composition</dt>
-              <dd id="count">15 stones · 5 groups</dd>
+            <div class="operation-set">
+              <label for="group-operation">Group action</label>
+              <div>
+                <select id="group-operation"></select
+                ><button data-do="group-operation">Apply</button>
+              </div>
             </div>
-            <div>
-              <dt>Rake pattern</dt>
-              <dd id="rake">Island contours</dd>
+          </section>
+          <section id="surface-tools" class="tool-pane" aria-label="Rake and moss styles" hidden>
+            <label class="studio-field">Rake pattern<select id="rake-choice"></select></label>
+            <p id="surface-note" class="tool-description"></p>
+            <div class="rake-sliders">
+              <label for="rake-spacing"
+                >Ridge spacing <output id="spacing-output" for="rake-spacing"></output></label
+              ><input id="rake-spacing" type="range" min="0.08" max="0.65" step="0.01" />
+              <div id="collar-control">
+                <label for="collar-width"
+                  >Island collar <output id="collar-output" for="collar-width"></output></label
+                ><input id="collar-width" type="range" min="0" max="3" step="0.01" />
+              </div>
             </div>
-          </dl>
-          <button class="edit-button" id="edit">
-            <i data-icon="sliders"></i>Edit garden<span aria-hidden="true">→</span>
-          </button>
+            <label class="studio-field">Moss treatment<select id="moss-choice"></select></label>
+          </section>
+          <p id="studio-feedback" role="status" aria-live="polite"></p>
+          <div class="studio-foot">
+            <button id="reference" class="subtle">Restore reference</button
+            ><button id="edit" class="subtle"><i data-icon="sliders"></i>Dimensions &amp; JSON</button>
+          </div>
         </aside>
       </div>
       <section class="views" aria-labelledby="views-heading">
@@ -150,8 +209,8 @@
       <div class="dialog-wrap">
         <div class="dialog-title">
           <div>
-            <span class="eyebrow">Model parameters</span>
-            <h2 id="editor-title">Edit garden</h2>
+            <span class="eyebrow">Precision editor</span>
+            <h2 id="editor-title">Dimensions &amp; JSON</h2>
           </div>
           <button class="icon close" aria-label="Close editor" data-close><i data-icon="close"></i></button>
         </div>
@@ -178,7 +237,9 @@
             <span class="eyebrow">Kyoto Garden Atlas</span>
             <h2 id="notes-title">Field notes</h2>
           </div>
-          <button class="icon close" aria-label="Close field notes" data-close><i data-icon="close"></i></button>
+          <button class="icon close" aria-label="Close field notes" data-close>
+            <i data-icon="close"></i>
+          </button>
         </div>
         <div class="reading">
           <figure>
@@ -195,14 +256,35 @@
             </figcaption>
           </figure>
           <p>
-            From the wooden veranda of the hōjō, fifteen stones rise from five islands of moss. A low earthen wall
-            encloses the white gravel and leaves the trees beyond it in view.
+            From the wooden veranda of the hōjō, fifteen stones rise from five islands of moss. A low earthen
+            wall encloses the white gravel and leaves the trees beyond it in view.
             <a href="https://www2.city.kyoto.lg.jp/bunshi/bunkazai/isan-o-e.htm">Kyoto City ↗</a>
+          </p>
+          <h3>Composing with stones</h3>
+          <p>
+            In a sanzon group, two lower companions flank an upright principal stone. The studio varies their
+            angles and sizes as a group. The receding ridge studies how overlapping silhouettes convey depth.
+            Open gravel reserves an interval between clusters. In the dry cascade, stones step down from the
+            upright at its head toward the receiving stone. These are design studies you can vary by seed.
+            <a href="https://najga.org/japanese-garden-garden-rocks/">Garden Rocks, NAJGA ↗</a> ·
+            <a href="https://philarchive.org/archive/VANVPI"
+              >Van Tonder &amp; Lyons on visual perception ↗</a
+            >
+            ·
+            <a href="https://www.nabunken.go.jp/org/bunka/jgd/pages/WaterfallStoneArrangement.html"
+              >Nara Research Institute on waterfall stones ↗</a
+            >
+          </p>
+          <p>
+            Look closely at the photograph above. Fine ripples encircle the moss, then a stronger outer groove
+            meets the straight gravel. The Ryōan-ji rake follows each group’s outline and turns at the bed’s
+            boundary. The studio lets you change the width of the collar and edge band.
           </p>
           <h3>Reading the model</h3>
           <p>
-            The starting bed measures 25 × 10 metres. Stone positions approximate a published plan. Their shapes
-            and the buildings are interpretations. The woodland walk to Kyōyōchi Pond is shortened for this model.
+            The starting bed measures 25 × 10 metres. Stone positions approximate a published plan. Their
+            shapes and the buildings are interpretations. The woodland walk to Kyōyōchi Pond is shortened for
+            this model.
             <a
               href="https://api.research-repository.uwa.edu.au/ws/portalfiles/portal/77827381/THESIS_DOCTOR_OF_MUSICAL_ARTS_BENFALL_Stephen_McRae_2020.pdf#page=110"
               >Stone plan, figure 8 ↗</a
@@ -215,12 +297,15 @@
           <p>
             Behind the hall, the tsukubai’s central square supplies the shared “mouth” in its four-character
             inscription. The Kuri entrance and the wooded pond extend the visit beyond the gravel court.
-            <a href="https://mcid.mcah.columbia.edu/work/w0001311">Columbia University photographic record ↗</a> ·
+            <a href="https://mcid.mcah.columbia.edu/work/w0001311"
+              >Columbia University photographic record ↗</a
+            >
+            ·
             <a href="https://kyoto.travel/en/destinations/ryoanji-temple">Kyoto Travel ↗</a>
           </p>
           <p>
-            The raking model follows the directional ridges and circular waves in Vibert Thio’s original browser
-            garden. <a href="https://github.com/vibertthio/karesansui">Karesansui source ↗</a>
+            The raking model follows the directional ridges and circular waves in Vibert Thio’s original
+            browser garden. <a href="https://github.com/vibertthio/karesansui">Karesansui source ↗</a>
           </p>
         </div>
       </div>

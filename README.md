@@ -36,13 +36,17 @@ For local development, run `npm start` and open `http://127.0.0.1:8766/kyoto-gar
 
 [Open the interactive garden](https://vibertthio.com/buddhism/ryoan-ji/). Explore the rock garden from the veranda, enter the hōjō and wooden pavilion, or visit the tsukubai court and Kyōyōchi Pond. Drag or pinch to explore on a phone. A headset browser with immersive WebXR can enter the same model at human scale. Trigger presses visit the next station, the left stick moves and the right stick turns.
 
-**Edit garden** changes the stone layout, moss, rake, walls, buildings and grounds. Select a rock in the site plan or double-click one in the 3D scene to edit it. Changes are saved in this browser. The JSON tab imports and exports a complete layout. Load original followed by Apply changes restores the published study.
+The **Garden studio** generates repeatable studies of sanzon triads, receding ridges, open gravel and dry cascades. Choose a recipe and **Generate variation**, or enter a seed. In **Stones & groups**, select a stone on the plan, double-click one in 3D, or use the selector. You can add a companion, extend a group, place a triad or reclining pair, thin a group, or clear a whole group to open space. Undo and redo work across the studio and precision editor.
+
+**Surface** offers six rakes and four moss treatments. The reference rake wraps the tines around the moss and low bare stones, cuts a separate outer furrow around each group and turns along the perimeter. **Restore reference** returns the original bed, stones and surface. **Dimensions & JSON** also edits walls, buildings and grounds, and imports or exports an entire layout. Both temples save edits locally in your browser.
 
 Each unit is one metre. The gravel bed is centred at the origin, Y is up, positive X points west and positive Z points north toward the veranda. Rotations and rake angles use degrees. Resizing the bed in the form moves the stone centres proportionally. In a JSON layout their coordinates are explicit.
 
 Use the browser console to change the model directly.
 
 ```js
+window.ryoanji.generate('sanzon', 604);
+window.ryoanji.edit('companion', 0, 125); // operation, zero-based working stone, seed
 const garden = window.ryoanji.getConfig();
 garden.sand.pattern = 'waves';
 garden.sand.spacing = 0.24;
@@ -53,3 +57,17 @@ window.ryoanji.setView('pavilion');
 ```
 
 The starting model follows the documented 250 m² gravel bed and the five stone groups. Rock forms, architecture and outer grounds are interpretive, with a compressed route to the pond. The field notes inside the viewer link to the plan and photographic references. The directional and local raking patterns build on [Vibert’s Karesansui experiment](https://github.com/vibertthio/karesansui). The site serves its own copy of Three.js r180 and OrbitControls under their [MIT licence](ryoan-ji/vendor/THREE-LICENSE.txt).
+
+## Kennin-ji in 3D and VR
+
+[Explore Kennin-ji](https://vibertthio.com/buddhism/kennin-ji/). Walk the galleries around Chōon-tei and the ○△□ Garden, look out over Daiō-en from the hōjō, then visit the Tōyōbō tea garden, Dharma hall and Sanmon gate. The temple overview and clickable precinct plan connect the viewpoints. Desktop, touch and immersive navigation share the same scene.
+
+Switch the maples between summer and autumn or use **Dimensions & JSON** to adjust the gardens, galleries, tea room and main buildings. Coordinates here use +X east and +Z south, in metres. The field notes credit the temple map, visitor plan and the Smithsonian’s public-domain Sōtatsu paintings adapted for the model’s Dharma hall ceiling. Kennin-ji’s actual ceiling is Junsaku Koizumi’s 2002 twin-dragon painting. The precinct dimensions are interpretive.
+
+```js
+const temple = window.kenninji.getConfig();
+temple.choon.season = 'autumn';
+temple.forms.ringRadius = 1.8;
+window.kenninji.setConfig(temple);
+window.kenninji.setView('forms');
+```

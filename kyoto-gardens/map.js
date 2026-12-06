@@ -81,6 +81,7 @@ function showDetail(n,pan=true,updateHash=true){
     <p class="denomination">${esc(g.affiliation.denomination||g.affiliation.school)}${g.siteGroup?` · ${esc(g.siteGroup)}`:''}</p>
     <div class="actions">${external(g.mapsUrl,'在 Google Maps 開啟 ↗','map-link')}${g.appearances.map(a=>external(`${a.url}${a.url.includes('?')?'&':'?'}t=${a.seconds}s`,`▶ 影片 ${Math.floor(a.seconds/60)}:${String(a.seconds%60).padStart(2,'0')}`,'video-link')).join('')}</div>
     ${g.id==='kyoto-ryoan-ji'?'<p><a class="map-link" href="../ryoan-ji/">走進龍安寺 3D 石庭 ↗</a></p>':''}
+    ${g.id==='kyoto-kennin-ji'?'<p><a class="map-link" href="../kennin-ji/">走進建仁寺 3D 寺院 ↗</a></p>':''}
     ${g.locationNote?`<p class="explanation location-note">${esc(g.locationNote)}</p>`:''}
     <section class="dates" aria-label="建造與重建年代"><div class="date-block"><h3>創建／建造</h3>${dateEvent(h.built,g)}</div><div class="date-block"><h3>庭園形成</h3>${dateEvent(h.garden,g)}</div><div class="date-block"><h3>重建／修復／移築</h3>${h.rebuilt.length?h.rebuilt.map(r=>dateEvent(r,g)).join(''):'<div class="date-event"><strong>未確認</strong><p>所查來源未提供有年份的紀錄；不代表從未重建。</p></div>'}</div></section>
     <p class="explanation">創建、作庭與現存建築可能相隔數百年。保留區間、推定與寺傳；每筆紀錄註明對象。</p>

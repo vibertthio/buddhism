@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f7f6f0" />
+    <meta
+      name="description"
+      content="Visit and edit a three-dimensional study of Kennin-ji’s three gardens, tea house and temple halls in Kyoto."
+    />
+    <title>Kennin-ji · Kyoto Garden Atlas</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="../ryoan-ji/garden.css" />
+    <link rel="stylesheet" href="./site.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../ryoan-ji/vendor/three.module.min.js",
+          "three/addons/": "../ryoan-ji/vendor/"
+        }
+      }
+    </script>
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <header class="masthead">
+      <div class="mast-inner">
+        <a class="brand" href="../kyoto-gardens/"
+          ><canvas id="brand-mark" width="76" height="76" aria-hidden="true"></canvas>Kyoto Garden Atlas</a
+        >
+        <nav aria-label="Atlas">
+          <a class="sister-site" href="../ryoan-ji/">Ryōan-ji <i data-icon="external"></i></a>
+          <a class="catalogue-link" href="../kyoto-gardens/">Garden catalogue <i data-icon="external"></i></a
+          ><button class="notes-link" data-notes><i data-icon="book"></i> Field notes</button>
+        </nav>
+      </div>
+    </header>
+    <main class="page">
+      <div class="intro">
+        <div>
+          <div class="place">
+            <span class="place-dot"></span>Kyoto, Japan <span class="slash">/</span> Higashiyama Ward
+          </div>
+          <h1>Kennin-ji <span lang="ja">建仁寺</span></h1>
+          <p>Walk from a maple courtyard to the raked gravel of Daiō-en and the timber halls beyond.</p>
+        </div>
+        <button class="primary vr" id="enter-vr"><i data-icon="headset"></i> Enter VR</button>
+      </div>
+      <div class="workbench">
+        <section class="viewport" id="viewport" aria-label="Interactive 3D garden">
+          <canvas
+            id="scene"
+            tabindex="0"
+            aria-label="3D garden. Drag to orbit, scroll to zoom, use W A S D to move."
+          ></canvas>
+          <div class="stage-top">
+            <span class="live-label"><b></b><span id="render-status">Loading 3D</span></span
+            ><button class="glass icon" id="fullscreen" title="Expand view" aria-label="Expand view">
+              <i data-icon="expand"></i>
+            </button>
+          </div>
+          <div class="scene-caption">
+            <span class="scene-jp" id="view-jp" lang="ja">潮音庭</span>
+            <h2 id="view-name">Chōon-tei</h2>
+          </div>
+          <button
+            class="glass icon help"
+            id="help"
+            aria-label="Navigation controls"
+            title="Navigation controls"
+          >
+            <i data-icon="mouse"></i>
+          </button>
+          <div id="scene-error" hidden>
+            <p>
+              The 3D viewer needs WebGL 2. Enable hardware acceleration or open this page in a WebGL-capable
+              browser.
+            </p>
+            <button id="retry">Try again</button>
+          </div>
+          <noscript><div class="noscript">Enable JavaScript to explore the garden in 3D.</div></noscript>
+        </section>
+        <aside class="inspector precinct" aria-labelledby="inspector-title">
+          <div class="inspector-head">
+            <h2 id="inspector-title">Precinct guide</h2>
+            <i data-icon="layers"></i>
+          </div>
+          <canvas
+            id="precinct-plan"
+            width="620"
+            height="410"
+            role="img"
+            aria-label="Kennin-ji precinct plan"
+          ></canvas>
+          <div class="place-detail">
+            <h3 id="place-title">Four-sided moss court</h3>
+            <p id="place-note"></p>
+          </div>
+          <div class="season" role="group" aria-label="Maple foliage">
+            <span>Maples</span><button data-season="summer" aria-pressed="true">Summer</button
+            ><button data-season="autumn" aria-pressed="false">Autumn</button>
+          </div>
+          <button id="edit" class="edit-button"><i data-icon="sliders"></i>Dimensions &amp; JSON</button>
+        </aside>
+      </div>
+      <section class="views" aria-labelledby="views-heading">
+        <div class="section-heading">
+          <h2 id="views-heading">Viewpoints</h2>
+          <span class="line"></span
+          ><span class="gesture"
+            ><i data-icon="mouse"></i> <span class="desk-hint">Drag to orbit · Scroll to zoom</span
+            ><span class="touch-hint">Drag to orbit · Pinch to zoom</span></span
+          >
+        </div>
+        <div class="view-list">
+          <button class="view" data-view="choon" aria-pressed="true">
+            <img src="./views/choon.webp" alt="" /><span>Chōon-tei<small lang="ja">潮音庭</small></span
+            ><i class="view-marker"></i></button
+          ><button class="view" data-view="forms" aria-pressed="false">
+            <img src="./views/forms.webp" alt="" /><span
+              >Circle, Triangle, Square<small lang="ja">○△□乃庭</small></span
+            ><i class="view-marker"></i></button
+          ><button class="view" data-view="daio" aria-pressed="false">
+            <img src="./views/daio.webp" alt="" /><span>Daiō-en<small lang="ja">大雄苑</small></span
+            ><i class="view-marker"></i></button
+          ><button class="view" data-view="hojo" aria-pressed="false">
+            <img src="./views/hojo.webp" alt="" /><span>Abbot’s hall<small lang="ja">方丈</small></span
+            ><i class="view-marker"></i></button
+          ><button class="view" data-view="hatto" aria-pressed="false">
+            <img src="./views/hatto.webp" alt="" /><span>Dharma hall<small lang="ja">法堂</small></span
+            ><i class="view-marker"></i></button
+          ><button class="view" data-view="sanmon" aria-pressed="false">
+            <img src="./views/sanmon.webp" alt="" /><span>Sanmon gate<small lang="ja">三門</small></span
+            ><i class="view-marker"></i></button
+          ><button class="view" data-view="toyo" aria-pressed="false">
+            <img src="./views/toyo.webp" alt="" /><span>Tōyōbō<small lang="ja">東陽坊</small></span
+            ><i class="view-marker"></i></button
+          ><button class="view" data-view="plan" aria-pressed="false">
+            <img src="./views/plan.webp" alt="" /><span>Temple overview<small lang="ja">境内</small></span
+            ><i class="view-marker"></i>
+          </button>
+        </div>
+      </section>
+      <footer>
+        <span>Kennin-ji <b>·</b> A spatial study</span
+        ><a href="../kyoto-gardens/#garden-55">View catalogue entry <i data-icon="external"></i></a>
+      </footer>
+    </main>
+    <dialog id="editor" aria-labelledby="editor-title">
+      <div class="dialog-wrap">
+        <div class="dialog-title">
+          <div>
+            <span class="eyebrow">Precision editor</span>
+            <h2 id="editor-title">Dimensions &amp; JSON</h2>
+          </div>
+          <button class="icon close" aria-label="Close editor" data-close><i data-icon="close"></i></button>
+        </div>
+        <div class="edit-tabs" role="group" aria-label="Parameter sections">
+          <button data-tab="gardens" aria-pressed="true">Gardens</button
+          ><button data-tab="halls" aria-pressed="false">Buildings</button
+          ><button data-tab="json" aria-pressed="false">JSON</button>
+        </div>
+        <form id="edit-form">
+          <div class="edit-body" id="edit-body"></div>
+          <p class="error" id="edit-error" role="alert" hidden></p>
+          <div class="dialog-actions">
+            <button class="text-button" id="reset" type="button">Load original</button
+            ><button class="primary" type="submit">Apply changes <i data-icon="check"></i></button>
+          </div>
+        </form>
+      </div>
+    </dialog>
+    <dialog id="notes" aria-labelledby="notes-title">
+      <div class="dialog-wrap">
+        <div class="dialog-title">
+          <div>
+            <span class="eyebrow">Kyoto Garden Atlas</span>
+            <h2 id="notes-title">Field notes</h2>
+          </div>
+          <button class="icon close" aria-label="Close field notes" data-close>
+            <i data-icon="close"></i>
+          </button>
+        </div>
+        <div class="reading">
+          <h3>Three gardens, three viewing positions</h3>
+          <p>
+            Chōon-tei gathers the eye around a triad, a lower meditation stone and maples seen from four
+            sides. In the ○△□ garden the contrast is geometric. A circle of moss, a low triangular bank of white gravel
+            and the square well surround an open field of gravel. Daiō-en spreads out before the southern face
+            of the hōjō. Its early Shōwa-period design by Katō Kumakichi draws on Mount Baizhang in China.
+            <a href="https://www.kenninji.jp/around/">Kennin-ji’s garden and precinct guide ↗</a>
+          </p>
+          <h3>From gate to tea garden</h3>
+          <p>
+            Sanmon and the Dharma hall mark the southern approach. Tōyōbō, a small tea room beside the
+            northern halls, has a characteristic split-bamboo fence on its west. The garden relationships
+            follow the temple map and published visitor plan. Distances, stone forms, trees and architectural
+            details are interpretive.
+            <a href="https://www.kenninji.jp/common/img/img_map.jpg">Temple map ↗</a> ·
+            <a href="https://www.fz.ocha.ac.jp/fk/menu/school/search_d/fil/2018SGH.pdf#page=48"
+              >Visitor floor plan ↗</a
+            >
+            ·
+            <a href="https://www.nabunken.go.jp/org/bunka/jgd/pages/KenninjiFence.html"
+              >Kennin-ji fencing ↗</a
+            >
+          </p>
+          <h3>The dragons overhead</h3>
+          <p>
+            Junsaku Koizumi painted the temple’s twin dragons in 2002. For this model, the two registers of
+            the ceiling adapt Tawaraya Sōtatsu’s early seventeenth-century screens
+            <em>Dragons and Clouds</em>. The Smithsonian provides the images under CC0. Freer Gallery of Art,
+            Gift of Charles Lang Freer, F1905.229–230.
+            <a href="https://www.kenninji.jp/around/">Kennin-ji’s Dharma hall ↗</a> ·
+            <a href="https://asia-archive.si.edu/exhibition/dragons-and-clouds/"
+              >Sōtatsu’s screens, Smithsonian ↗</a
+            >
+          </p>
+        </div>
+      </div>
+    </dialog>
+    <dialog id="instructions" aria-labelledby="controls-title">
+      <div class="dialog-wrap">
+        <div class="dialog-title">
+          <h2 id="controls-title">Navigation</h2>
+          <button class="icon close" aria-label="Close navigation guide" data-close>
+            <i data-icon="close"></i>
+          </button>
+        </div>
+        <dl class="control-list">
+          <div>
+            <dt>Orbit</dt>
+            <dd>Drag the scene with a mouse or one finger.</dd>
+          </div>
+          <div>
+            <dt>Zoom &amp; pan</dt>
+            <dd>Scroll to zoom or right-drag to pan. On touch, pinch or drag with two fingers.</dd>
+          </div>
+          <div>
+            <dt>Move</dt>
+            <dd>Focus the scene and use WASD or the arrow keys. Choose a viewpoint to return.</dd>
+          </div>
+          <div>
+            <dt>Headset</dt>
+            <dd>
+              Open this page in a WebXR headset browser and choose Enter VR. Use the trigger to visit each
+              ground-level viewpoint. Use the sticks to move and turn.
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </dialog>
+    <div id="toast" role="status" aria-live="polite" hidden></div>
+  </body>
+</html>
