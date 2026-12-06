@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { createGarden, rockGeometry, textureTile } from '../ryoan-ji/garden.js';
 import { noise } from '../ryoan-ji/architecture.js';
 import { sequence } from './planting.js';
+import { mossHeight } from './moss.js';
 
 const TAU = Math.PI * 2;
 function mossField(area) {
@@ -17,7 +18,6 @@ function mossField(area) {
       z = p.getZ(i),
       u = x / area.width,
       v = z / area.depth;
-    const edge = Math.min(area.width / 2 - Math.abs(x), area.depth / 2 - Math.abs(z));
     const n = noise(x * 1.12 + 5, z * 1.1 + 21),
       corners = Math.min(1, Math.sqrt(u * u + v * v) * 1.3);
     const rootTrail = Math.sin(z * 0.56 + x * 0.56) * 0.82 + x + 0.7;
@@ -27,10 +27,7 @@ function mossField(area) {
       .copy(green)
       .lerp(soil, THREE.MathUtils.clamp(worn, 0, 1))
       .multiplyScalar(0.8 + 0.22 * n + 0.12 * noise(x * 3, z * 3));
-    const y =
-      0.018 +
-      Math.min(Math.max(0, edge / 0.48), 1) * (0.035 + 0.08 * n + 0.15 * Math.exp(-(u * u * 8 + v * v * 10)));
-    p.setY(i, y);
+    p.setY(i, mossHeight(area, x, z, n));
     colors.push(color.r, color.g, color.b);
   }
   geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));

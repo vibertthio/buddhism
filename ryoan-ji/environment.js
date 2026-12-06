@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 
+import { addFallenLeaves, addWinterTwigs, leafPalette, winterForks } from '../garden-atlas/foliage.js';
 import { environmentDefaults } from './environment-defaults.js';
 import { pondPlanting, pondShoreDistance, pondApproachDistance } from './pond.js';
 
@@ -12,12 +13,7 @@ function randomGenerator(seed) {
 }
 
 const TAU = Math.PI * 2;
-const species = {
-  maple: ['#253c2b', '#354b32', '#455e36', '#536d40', '#667c47', '#799350', '#94a965', '#abb670'],
-  beech: ['#313825', '#41462c', '#545d35', '#697242', '#78804a', '#8a9555', '#a5ab67', '#babc7c'],
-  pine: ['#1c372e', '#294337', '#36533e', '#47654b', '#557953', '#65845e', '#81916c', '#92a27a'],
-  bronze: ['#3a3427', '#53432f', '#665237', '#7f633d', '#96723d', '#a88750', '#b79b5f', '#c6ac74'],
-};
+const textureSeeds = { maple: 7659, beech: 8003, pine: 6993, bronze: 9011 };
 
 function drawMapleLeaf(ctx, x, y, radius, tilt, narrow) {
   const cs = Math.cos(tilt) * radius;
@@ -61,9 +57,10 @@ function drawMapleLeaf(ctx, x, y, radius, tilt, narrow) {
 
 // A texture is one open spray of twigs and individual leaves. Overlapping tilted
 // sprays attach to real 3D branches so parallax and gaps survive a walk around a tree.
-function leafSpray(kind, seed) {
+function leafSpray(kind, seed, season, variant) {
   const random = randomGenerator(seed);
-  const palette = species[kind];
+  const palette = leafPalette(kind, season, variant === 1);
+  const opening = season === 'spring' && kind !== 'pine';
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 256;
   const ctx = canvas.getContext('2d');
@@ -76,12 +73,18 @@ function leafSpray(kind, seed) {
     const ty = 126 + Math.sin(angle) * radius * (pine ? 89 : 103);
     const elbowX = (tx + 127) * 0.5 + (random() - 0.5) * 21;
     const elbowY = (ty + 147) * 0.5 + (random() - 0.5) * 18;
-    ctx.strokeStyle = pine ? '#3e3d2d' : '#514634';
+    ctx.strokeStyle = pine ? '#3e3d2d' : opening ? '#80654e' : '#514634';
     ctx.lineWidth = 1.6;
     ctx.beginPath();
     ctx.moveTo(125, 149);
     ctx.quadraticCurveTo(elbowX, elbowY, tx, ty);
     ctx.stroke();
+    if (opening) {
+      ctx.fillStyle = '#ce9159';
+      ctx.beginPath();
+      ctx.ellipse(tx, ty, 2.1, 4.0, angle + Math.PI / 2, 0, TAU);
+      ctx.fill();
+    }
     tips.push({ x: tx, y: ty, size: 9 + random() * 13, light: random() * 1.9 });
   }
   // Paint lower, shaded twigs first; scattered upper leaves catch skylight.
@@ -89,13 +92,14 @@ function leafSpray(kind, seed) {
   for (const tip of tips) {
     // Beneath the fine tips, countless overlapping leaves form irregular shadow pockets.
     // Keep gaps between the patches so sky can pass through their silhouette.
-    for (let p = 0; p < 9; p++) {
+    for (let p = 0; p < (opening ? 3 : 9); p++) {
       const theta = random() * TAU;
       const distance = Math.sqrt(random()) * tip.size * 0.63;
       const x = tip.x + Math.cos(theta) * distance,
         y = tip.y + Math.sin(theta) * distance;
-      const r = tip.size * (0.23 + random() * 0.34);
-      ctx.fillStyle = palette[Math.min(5, Math.floor(random() * 2.1 + (1 - y / 256) * 1.5 + tip.light * 0.45))];
+      const r = tip.size * (0.23 + random() * 0.34) * (opening ? 0.76 : 1);
+      ctx.fillStyle =
+        palette[Math.min(5, Math.floor(random() * 2.1 + (1 - y / 256) * 1.5 + tip.light * 0.45))];
       ctx.beginPath();
       for (let i = 0; i < 15; i++) {
         const angle = (i * TAU) / 15,
@@ -108,7 +112,7 @@ function leafSpray(kind, seed) {
       ctx.closePath();
       ctx.fill();
     }
-    for (let j = 0; j < (pine ? 58 : 37); j++) {
+    for (let j = 0; j < (pine ? 58 : opening ? 22 : 37); j++) {
       const a = random() * TAU;
       const r = Math.sqrt(random()) * tip.size;
       const x = tip.x + Math.sin(a) * r;
@@ -128,7 +132,7 @@ function leafSpray(kind, seed) {
         ctx.stroke();
       } else {
         ctx.fillStyle = palette[light];
-        drawMapleLeaf(ctx, x, y, 2.1 + random() * 3.3, a + 0.75, kind === 'beech');
+        drawMapleLeaf(ctx, x, y, (2.1 + random() * 3.3) * (opening ? 0.85 : 1), a + 0.75, kind === 'beech');
       }
     }
   }
@@ -144,8 +148,15 @@ function makeTerrain(group, config, random) {
   ground.rotateX(-Math.PI / 2);
   const coords = ground.getAttribute('position');
   const colors = [];
-  const low = new THREE.Color('#555a3b');
-  const high = new THREE.Color('#879066');
+  const colorsBySeason = {
+    spring: ['#566147', '#9ca471'],
+    summer: ['#505e3a', '#879466'],
+    autumn: ['#5c533b', '#998b61'],
+    winter: ['#625e50', '#a29c83'],
+  };
+  const [shade, light] = colorsBySeason[config.environment.season] || colorsBySeason.summer;
+  const low = new THREE.Color(shade),
+    high = new THREE.Color(light);
   const color = new THREE.Color();
   for (let i = 0; i < coords.count; i++) {
     const x = coords.getX(i),
@@ -162,7 +173,10 @@ function makeTerrain(group, config, random) {
     const shore = pondShoreDistance(config, x, z);
     const bank = THREE.MathUtils.lerp(-1.5, normal, THREE.MathUtils.smoothstep(shore, 1.65, 5.0));
     const path = pondApproachDistance(config, x, z);
-    coords.setY(i, THREE.MathUtils.lerp(Math.min(-0.15, bank), bank, THREE.MathUtils.smoothstep(path, 2.3, 4)));
+    coords.setY(
+      i,
+      THREE.MathUtils.lerp(Math.min(-0.15, bank), bank, THREE.MathUtils.smoothstep(path, 2.3, 4))
+    );
     color.copy(low).lerp(high, Math.min(1, Math.max(0, 0.43 + 0.22 * bump + random() * 0.3)));
     colors.push(color.r, color.g, color.b);
   }
@@ -172,6 +186,25 @@ function makeTerrain(group, config, random) {
   mesh.receiveShadow = true;
   mesh.name = 'Moss and woodland floor';
   group.add(mesh);
+  return ground;
+}
+
+function terrainHeight(ground, x, z) {
+  const p = ground.parameters;
+  const u = (x / p.width + 0.5) * p.widthSegments;
+  const v = (z / p.height + 0.5) * p.heightSegments;
+  const i = Math.floor(u),
+    j = Math.floor(v);
+  if (i < 0 || j < 0 || i >= p.widthSegments || j >= p.heightSegments) return null;
+  const stride = p.widthSegments + 1,
+    a = j * stride + i,
+    du = u - i,
+    dv = v - j;
+  const pos = ground.attributes.position;
+  if (du + dv <= 1) return pos.getY(a) * (1 - du - dv) + pos.getY(a + 1) * du + pos.getY(a + stride) * dv;
+  return (
+    pos.getY(a + 1) * (1 - dv) + pos.getY(a + stride) * (1 - du) + pos.getY(a + stride + 1) * (du + dv - 1)
+  );
 }
 
 function makeHorizon(group, config, random) {
@@ -210,45 +243,21 @@ function makeHorizon(group, config, random) {
   }
 }
 
-function makeSky(group) {
-  const sky = new THREE.SphereGeometry(114, 40, 24);
-  const pos = sky.getAttribute('position');
-  const colors = [];
-  const high = new THREE.Color('#99b7c2');
-  const mid = new THREE.Color('#c3d2ce');
-  const horizon = new THREE.Color('#e8e5cf');
-  const color = new THREE.Color();
-  for (let i = 0; i < pos.count; i++) {
-    const y = pos.getY(i) / 114;
-    if (y < 0.22) color.copy(horizon).lerp(mid, THREE.MathUtils.smoothstep(y, -0.05, 0.22));
-    else color.copy(mid).lerp(high, THREE.MathUtils.smoothstep(y, 0.22, 0.85));
-    colors.push(color.r, color.g, color.b);
-  }
-  sky.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-  const mesh = new THREE.Mesh(
-    sky,
-    new THREE.MeshBasicMaterial({ side: THREE.BackSide, vertexColors: true, fog: false, depthWrite: false })
-  );
-  mesh.renderOrder = -10;
-  mesh.frustumCulled = false;
-  mesh.onBeforeRender = (_renderer, _scene, camera) => {
-    mesh.position.setFromMatrixPosition(camera.matrixWorld);
-    mesh.scale.setScalar((camera.far * 0.84) / 114);
-    mesh.updateMatrixWorld();
-  };
-  mesh.name = 'Day sky';
-  group.add(mesh);
-}
-
 export function createEnvironment(config) {
   const group = new THREE.Group();
   group.name = 'Woodland surrounding the hōjō';
-  const { treeHeight, treeSetback, seed } = { ...environmentDefaults.environment, ...config.environment };
+  const {
+    treeHeight,
+    treeSetback,
+    seed,
+    season = 'summer',
+  } = { ...environmentDefaults.environment, ...config.environment };
   const { garden, temple, pavilion, basin, kuri, pond } = config;
   const random = randomGenerator(seed);
-  makeSky(group);
   makeHorizon(group, config, random);
-  makeTerrain(group, config, random);
+  const terrain = makeTerrain(group, config, random);
+  const bareTwigs = [],
+    leafFallTrees = [];
   const cylinders = [[], []];
   const leaves = new Map();
   const dummy = new THREE.Object3D();
@@ -302,6 +311,7 @@ export function createEnvironment(config) {
 
   function tree(x, z, height, kind, far = false) {
     const pine = kind === 'pine';
+    if (season === 'autumn' && !pine && !far) leafFallTrees.push({ x, z, radius: height * 0.48 });
     const drift = new THREE.Vector2((random() - 0.5) * height * 0.18, (random() - 0.5) * height * 0.18);
     const foot = new THREE.Vector3(x, -0.26, z);
     const joint = new THREE.Vector3(x + drift.x * 0.5, height * 0.35, z + drift.y * 0.5);
@@ -334,6 +344,7 @@ export function createEnvironment(config) {
       branch(elbow, outer, trunk * (0.25 - level * 0.13), bark);
       const spread = width * (pine ? 0.95 - level * 0.16 : 1.1 - level * 0.12) * (0.83 + random() * 0.28);
       spray(outer, spread, kind, variant, level);
+      if (season === 'winter' && !pine) winterForks(bareTwigs, elbow, outer, spread * 0.46);
       if (!far && i % 2 === 0) {
         const forkAngle = angle + (i % 4 ? -0.78 : 0.78);
         const fork = new THREE.Vector3(
@@ -342,6 +353,7 @@ export function createEnvironment(config) {
           elbow.z + Math.sin(forkAngle) * reach * 0.63
         );
         branch(elbow, fork, trunk * 0.19, bark);
+        if (season === 'winter' && !pine) winterForks(bareTwigs, elbow, fork, spread * 0.33);
         spray(fork, spread * 0.83, kind, 1 - variant, level);
       }
     }
@@ -411,7 +423,15 @@ export function createEnvironment(config) {
     bankX = pond.width / 2 + 8;
   row(-bankX - 9, lakeZ - pond.depth / 2 - 10, bankX + 8, lakeZ - pond.depth / 2 - 9, 4.3, true, 3);
   for (const side of [-1, 1]) {
-    row(side * bankX, lakeZ - pond.depth / 2 - 10, side * (bankX + 1), lakeZ + pond.depth / 2 + 7, 4.4, true, 4);
+    row(
+      side * bankX,
+      lakeZ - pond.depth / 2 - 10,
+      side * (bankX + 1),
+      lakeZ + pond.depth / 2 + 7,
+      4.4,
+      true,
+      4
+    );
   }
   for (const plant of pondPlanting(config)) tree(plant.x, plant.z, plant.height, plant.kind, plant.far);
 
@@ -478,14 +498,25 @@ export function createEnvironment(config) {
   );
   const plane = new THREE.PlaneGeometry();
   leaves.forEach(({ kind, variant, items }) => {
-    const texture = leafSpray(kind, (seed + species[kind][0].charCodeAt(1) * 701 + variant * 2021) >>> 0);
+    if (season === 'winter' && kind !== 'pine') return;
+    const texture = leafSpray(kind, (seed + textureSeeds[kind] + variant * 2021) >>> 0, season, variant);
     const material = new THREE.MeshBasicMaterial({
       map: texture,
       side: THREE.DoubleSide,
       alphaTest: 0.33,
       alphaToCoverage: true,
     });
+    material.userData.weatherSurface = 'foliage';
     batch(plane, material, items, kind + ' foliage', true);
   });
+  addWinterTwigs(group, bareTwigs);
+  if (season === 'autumn') {
+    // The swept gravel, temple interiors and the pond surface stay clear.
+    const woodlandFloor = (x, z) => {
+      if (!clearForPlanting(x, z, 0.2) || (x >= east && x <= west && z >= -d && z <= roofBack)) return null;
+      return terrainHeight(terrain, x, z);
+    };
+    addFallenLeaves(group, leafFallTrees, woodlandFloor, randomGenerator(seed + 34091), 26);
+  }
   return group;
 }

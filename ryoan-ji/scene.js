@@ -1,3 +1,4 @@
+import { sceneClimate } from '../garden-atlas/climate.js';
 import { createAtlasViewer } from '../garden-atlas/scene.js';
 import { createGarden } from './garden.js';
 import { createArchitecture } from './architecture.js';
@@ -20,7 +21,17 @@ const builders = [
   },
   {
     name: 'pond',
-    keys: ['pond', 'garden', 'environment', 'basin', 'veranda', 'temple', 'kuri', 'pavilion'],
+    keys: [
+      'pond',
+      'garden',
+      'environment.seed',
+      'environment.treeHeight',
+      'basin',
+      'veranda',
+      'temple',
+      'kuri',
+      'pavilion',
+    ],
     build: createPond,
   },
   {
@@ -31,6 +42,7 @@ const builders = [
 ];
 const site = {
   firstStation: 'veranda',
+  getClimate: (config) => sceneClimate(config.environment.season, config.atmosphere),
   navigation: createNavigation,
   builders,
   shadowFrame({ garden, temple, basin, pond }, view) {

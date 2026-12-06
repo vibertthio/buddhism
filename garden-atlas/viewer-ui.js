@@ -50,7 +50,7 @@ function drawBrand(canvas) {
   }
 }
 
-export function setupViewerUI({ views, first, onView = () => {} }) {
+export function setupViewerUI({ views, first, onView = () => {}, onAvailability = () => {} }) {
   let viewer,
     current = first,
     support = false,
@@ -121,6 +121,7 @@ export function setupViewerUI({ views, first, onView = () => {} }) {
     }
   });
   function onLoss(cause) {
+    onAvailability(false);
     viewer = undefined;
     support = false;
     setView(current);
@@ -153,6 +154,7 @@ export function setupViewerUI({ views, first, onView = () => {} }) {
       onStatus: notify,
       onReady: () => {
         $('#render-status').textContent = 'Live 3D';
+        onAvailability(true);
       },
       onXRChange: (active) => {
         vr.lastChild.textContent = active ? ' Exit VR' : ' Enter VR';

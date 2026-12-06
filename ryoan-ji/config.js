@@ -1,3 +1,4 @@
+import { atmosphereDefaults, readAtmosphere, seasonField } from '../garden-atlas/climate.js';
 import { readSection } from '../garden-atlas/parameters.js';
 import { gardenDefaults } from './garden-defaults.js';
 import { architectureDefaults } from './architecture-defaults.js';
@@ -8,6 +9,7 @@ import { pondDefaults } from './pond-defaults.js';
 
 export const original = {
   version: 1,
+  atmosphere: { ...atmosphereDefaults },
   ...gardenDefaults,
   ...architectureDefaults,
   ...environmentDefaults,
@@ -101,6 +103,7 @@ export const fields = {
     bridgeWidth: numeric('Bridge width', 1.2, 3),
   },
   environment: {
+    season: seasonField,
     treeHeight: numeric('Tree height', 4, 18),
     treeSetback: numeric('Tree setback', 2, 12),
     seed: { ...seed(), label: 'Woodland seed' },
@@ -109,7 +112,7 @@ export const fields = {
 
 export function validateConfig(value) {
   if (value?.version !== 1) throw Error('This editor expects a version 1 garden layout.');
-  const result = { version: 1 };
+  const result = { version: 1, atmosphere: readAtmosphere(value.atmosphere) };
   for (const [key, schema] of Object.entries(fields)) {
     if (key !== 'stone') result[key] = readSection(value[key], schema, key);
   }

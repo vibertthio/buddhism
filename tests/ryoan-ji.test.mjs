@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { climateFromLink, sceneClimate, pausedMotion } from '../garden-atlas/climate.js';
 import { original, validateConfig } from '../ryoan-ji/config.js';
 
 test('the reference gravel bed and its five stone groups survive a JSON round trip', () => {
@@ -79,4 +80,38 @@ test('a malformed imported layout cannot reach the geometry builders', () => {
     change(draft);
     assert.throws(() => validateConfig(draft));
   }
+});
+
+test('adding climate to a saved garden keeps its stones and supplies summer skies', () => {
+  const saved = structuredClone(original);
+  delete saved.atmosphere;
+  delete saved.environment.season;
+  saved.stones[1].rotation = 77;
+  const restored = validateConfig(saved);
+  assert.deepEqual(restored.stones, saved.stones);
+  assert.equal(restored.environment.season, 'summer');
+  assert.deepEqual(restored.atmosphere, { weather: 'seasonal', motion: 'auto' });
+  restored.atmosphere = { weather: 'rain', motion: 'paused' };
+  restored.environment.season = 'autumn';
+  assert.deepEqual(validateConfig(JSON.parse(JSON.stringify(restored))), restored);
+  assert.throws(() => validateConfig({ ...restored, atmosphere: { weather: 'unknown' } }));
+  assert.throws(() => validateConfig({ ...restored, atmosphere: null }));
+});
+
+test('visiting a seasonal link resolves the weather and keeps the saved layout untouched', () => {
+  const saved = validateConfig(original);
+  saved.atmosphere = { weather: 'mist', motion: 'paused' };
+  const visit = climateFromLink(saved, 'environment', '?season=winter');
+  assert.deepEqual(sceneClimate(visit.environment.season, visit.atmosphere), {
+    season: 'winter',
+    weather: 'snow',
+    motion: 'paused',
+  });
+  assert.equal(saved.environment.season, 'summer');
+  assert.equal(saved.atmosphere.weather, 'mist');
+  const linked = climateFromLink(saved, 'environment', '?season=autumn&weather=rain');
+  assert.equal(sceneClimate(linked.environment.season, linked.atmosphere).weather, 'rain');
+  assert.equal(climateFromLink(saved, 'environment', '?season=unknown&weather=__proto__'), saved);
+  assert.equal(pausedMotion('auto', true), true);
+  assert.equal(pausedMotion('playing', true), false);
 });

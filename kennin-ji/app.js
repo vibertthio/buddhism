@@ -1,3 +1,5 @@
+import { climateFromLink } from '../garden-atlas/climate.js';
+import { setupClimateControls } from '../garden-atlas/climate-controls.js';
 import { setupViewerUI } from '../garden-atlas/viewer-ui.js';
 import { createParameterEditor } from '../garden-atlas/editor.js';
 import { fields, original, validateConfig } from './config.js';
@@ -11,6 +13,7 @@ try {
 } catch {
   /* Use the published precinct if local storage is unavailable or out of date. */
 }
+config = climateFromLink(config, 'choon', location.search);
 const getConfig = () => structuredClone(config);
 const plan = createPlan(document.querySelector('#precinct-plan'), (name) => ui.setView(name));
 function describe(name) {
@@ -18,14 +21,16 @@ function describe(name) {
   document.querySelector('#place-title').textContent = places[name][2];
   document.querySelector('#place-note').textContent = places[name][3];
 }
-const ui = setupViewerUI({ views: places, first: 'choon', onView: describe });
+const conditions = setupClimateControls(getConfig, setConfig, 'choon');
+const ui = setupViewerUI({
+  views: places,
+  first: 'choon',
+  onView: describe,
+  onAvailability: conditions.setAvailable,
+});
 function refresh() {
   describe(ui.current);
-  document
-    .querySelectorAll('[data-season]')
-    .forEach((button) =>
-      button.setAttribute('aria-pressed', String(button.dataset.season === config.choon.season))
-    );
+  conditions.refresh(config);
 }
 function setConfig(input) {
   const next = validateConfig(input);
@@ -58,19 +63,11 @@ const editor = createParameterEditor(
   ui.notify
 );
 document.querySelector('#edit').onclick = () => editor.open();
-document.querySelectorAll('[data-season]').forEach(
-  (button) =>
-    (button.onclick = () => {
-      if (config.choon.season === button.dataset.season) return;
-      const next = getConfig();
-      next.choon.season = button.dataset.season;
-      setConfig(next);
-    })
-);
 window.kenninji = Object.freeze({
   getConfig,
   setConfig,
   setView: ui.setView,
+  setClimate: conditions.setClimate,
   reset: () => setConfig(original),
 });
 refresh();

@@ -12,39 +12,46 @@
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="./garden.css" />
     <link rel="stylesheet" href="./studio.css" />
+    <link rel="stylesheet" href="../garden-atlas/climate.css" />
     <script type="importmap">
       {
         "imports": {
           "three": "./vendor/three.module.min.js",
           "three/addons/": "./vendor/",
+          "../garden-atlas/climate-controls.js": "../garden-atlas/climate-controls.js?v=189313449350",
+          "../garden-atlas/climate.js": "../garden-atlas/climate.js?v=cb1a26edb443",
           "../garden-atlas/editor.js": "../garden-atlas/editor.js?v=0bc695e0cc77",
+          "../garden-atlas/foliage.js": "../garden-atlas/foliage.js?v=bf23e35b0c23",
           "../garden-atlas/navigation.js": "../garden-atlas/navigation.js?v=eac5145ccf90",
           "../garden-atlas/parameters.js": "../garden-atlas/parameters.js?v=511e5f34e1c3",
-          "../garden-atlas/scene.js": "../garden-atlas/scene.js?v=c2db9019827e",
-          "../garden-atlas/viewer-ui.js": "../garden-atlas/viewer-ui.js?v=c83c5beae98f",
-          "./app.js": "./app.js?v=ea69a32a8fbe",
+          "../garden-atlas/scene.js": "../garden-atlas/scene.js?v=f057b7b3d761",
+          "../garden-atlas/shelter.js": "../garden-atlas/shelter.js?v=351fc2f89c47",
+          "../garden-atlas/surfaces.js": "../garden-atlas/surfaces.js?v=2eb43d7222b8",
+          "../garden-atlas/viewer-ui.js": "../garden-atlas/viewer-ui.js?v=4b7895b3640b",
+          "../garden-atlas/weather.js": "../garden-atlas/weather.js?v=7be0aaa3fe13",
+          "./app.js": "./app.js?v=603b526bd92d",
           "./architecture-defaults.js": "./architecture-defaults.js?v=82fd8bd7508b",
-          "./architecture.js": "./architecture.js?v=9569726671e1",
+          "./architecture.js": "./architecture.js?v=cae5c36a75db",
           "./composition.js": "./composition.js?v=d5cece2b0143",
-          "./config.js": "./config.js?v=3be6244bcfc3",
+          "./config.js": "./config.js?v=3c02bd498546",
           "./courtyard-defaults.js": "./courtyard-defaults.js?v=761187ba74f5",
           "./courtyard.js": "./courtyard.js?v=9899ed3bbded",
           "./editor.js": "./editor.js?v=0eb0f71a61cd",
-          "./environment-defaults.js": "./environment-defaults.js?v=e94d82b285a1",
-          "./environment.js": "./environment.js?v=85fcfd90af63",
+          "./environment-defaults.js": "./environment-defaults.js?v=002b14109ae4",
+          "./environment.js": "./environment.js?v=a7502a5b2f65",
           "./garden-defaults.js": "./garden-defaults.js?v=a61ff60090b2",
-          "./garden.js": "./garden.js?v=c30752d2d128",
+          "./garden.js": "./garden.js?v=6aa449e97775",
           "./navigation.js": "./navigation.js?v=ab7ec27fccb1",
           "./plan.js": "./plan.js?v=5da0b8f9796a",
           "./pond-defaults.js": "./pond-defaults.js?v=dbdd93cb9e40",
-          "./pond.js": "./pond.js?v=5bea6cf10ebd",
+          "./pond.js": "./pond.js?v=907a0604fc58",
           "./raking.js": "./raking.js?v=ba8270aa434f",
-          "./scene.js": "./scene.js?v=6f53c18d2602",
+          "./scene.js": "./scene.js?v=d79cc61f55d4",
           "./studio.js": "./studio.js?v=b47fecbc79b9"
         }
       }
     </script>
-    <script type="module" src="./app.js?v=ea69a32a8fbe"></script>
+    <script type="module" src="./app.js?v=603b526bd92d"></script>
   </head>
   <body>
     <header class="masthead">
@@ -70,6 +77,7 @@
         </div>
         <button class="primary vr" id="enter-vr"><i data-icon="headset"></i> Enter VR</button>
       </div>
+      <div id="climate-controls" class="climate-controls"></div>
       <div class="workbench">
         <section class="viewport" id="viewport" aria-label="Interactive 3D garden">
           <canvas

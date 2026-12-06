@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { atmosphereDefaults, seasonField } from '../garden-atlas/climate.js';
 import { toyoStation, toyoWalkHeight } from './teahouse.js';
 
 const measure = (label, min, max, step = 0.05) => ({ label, min, max, unit: 'm', step });
@@ -8,7 +9,7 @@ export const fields = {
     depth: measure('Courtyard depth', 9, 17),
     stoneHeight: measure('Central standing stone', 1, 2.6),
     mapleHeight: measure('Maple canopy height', 4.2, 8.5),
-    season: { label: 'Maple foliage', options: { summer: 'Summer green', autumn: 'Autumn colour' } },
+    season: seasonField,
   },
   forms: {
     width: measure('Gravel court width', 9, 18),
@@ -46,6 +47,7 @@ export const fields = {
 };
 export const original = {
   version: 1,
+  atmosphere: { ...atmosphereDefaults },
   choon: { width: 14, depth: 12, stoneHeight: 1.63, mapleHeight: 6.3, season: 'summer' },
   forms: { width: 13.4, depth: 8, ringRadius: 1.52, wellWidth: 1.05, wedgeHeight: 0.105, rakeSpacing: 0.14 },
   daio: { width: 27, depth: 15.5, rakeSpacing: 0.165, stoneScale: 1, wallHeight: 1.63 },

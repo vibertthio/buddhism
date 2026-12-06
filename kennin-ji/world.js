@@ -3,7 +3,6 @@ import { Joinery, texture, noise } from '../ryoan-ji/architecture.js';
 import { addStructures, kenninjiMaterials } from './buildings.js';
 import { buildGardens } from './gardens.js';
 import { siteLayout } from './layout.js';
-import { plantGarden } from './planting.js';
 import { createToyo } from './teahouse.js';
 import { dragonCeilingTexture } from './dragons.js';
 
@@ -115,31 +114,6 @@ function altarGroup(l, cfg) {
   group.name = 'Meditation figures and gilded halos';
   return group;
 }
-function sky() {
-  const geo = new THREE.SphereGeometry(186, 36, 18),
-    pos = geo.attributes.position,
-    col = [];
-  const zenith = new THREE.Color('#96b4c0'),
-    horizon = new THREE.Color('#dee3d8'),
-    temp = new THREE.Color();
-  for (let i = 0; i < pos.count; i++) {
-    temp.copy(horizon).lerp(zenith, THREE.MathUtils.smoothstep(pos.getY(i) / 186, -0.03, 0.8));
-    col.push(temp.r, temp.g, temp.b);
-  }
-  geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-  const mesh = new THREE.Mesh(
-    geo,
-    new THREE.MeshBasicMaterial({ side: THREE.BackSide, vertexColors: true, fog: false, depthWrite: false })
-  );
-  mesh.renderOrder = -4;
-  mesh.frustumCulled = false;
-  mesh.onBeforeRender = (_r, _s, cam) => {
-    mesh.position.setFromMatrixPosition(cam.matrixWorld);
-    mesh.scale.setScalar((cam.far * 0.83) / 186);
-    mesh.updateMatrixWorld();
-  };
-  return mesh;
-}
 export function createKenninji(config) {
   const layout = siteLayout(config),
     materials = kenninjiMaterials(),
@@ -174,9 +148,7 @@ export function createKenninji(config) {
     groundAndPaths(builder, layout, config),
     buildGardens(config, layout, builder),
     addStructures(builder, layout, config),
-    plantGarden(config, layout),
-    altarGroup(layout, config),
-    sky()
+    altarGroup(layout, config)
   );
   group.add(createToyo(config, layout));
   const built = builder.finish();

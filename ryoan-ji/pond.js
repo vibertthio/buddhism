@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { shelterGLSL } from '../garden-atlas/shelter.js';
+import { rainRingsGLSL } from '../garden-atlas/surfaces.js';
 import { pondDefaults } from './pond-defaults.js';
 
 const TAU = Math.PI * 2;
@@ -355,8 +357,8 @@ function bankAndIslands(group, p, config) {
   group.add(pathMesh);
 }
 
-// A probe captures the actual banks, shrine and sky once when the visitor first
-// approaches. A shoreline intersection gives distant reflections approximate parallax.
+// Capture the banks, shrine and sky on approach and after the landscape or weather changes.
+// A shoreline intersection gives distant reflections approximate parallax.
 function pondWater(p) {
   const count = 160,
     positions = [0, WATER_Y, 0],
@@ -374,6 +376,8 @@ function pondWater(p) {
   const uniforms = {
     skyMap: { value: null },
     captured: { value: 0 },
+    uSurfaceRain: { value: 0 },
+    uSurfaceTime: { value: 0 },
     size: { value: new THREE.Vector2(p.rx, p.rz) },
     islands: { value: landforms(p).map((i) => new THREE.Vector4(i.x, i.z, i.rx, i.rz)) },
     localProbe: { value: localProbe },
@@ -386,12 +390,21 @@ function pondWater(p) {
     fragmentShader: `varying vec3 point; varying vec3 worldPoint;
       uniform samplerCube skyMap; uniform float captured; uniform vec2 size; uniform vec3 localProbe;
       uniform vec4 islands[2];
+      uniform float uSurfaceRain,uSurfaceTime;
+      ${shelterGLSL}
+      ${rainRingsGLSL}
       void main(){
         vec2 p=point.xz;
         float w1=sin(p.x*6.6+p.y*14.4+0.7*sin(p.y*1.8));
         float w2=sin(p.x*10.8-p.y*22.7+1.1*cos(p.x*1.9));
         float w3=sin(p.x*2.4+p.y*2.2+cos(p.x*.8));
         vec3 n=normalize(vec3(.008*w1+.006*w2,1.,.012*w2+.006*w3));
+        vec2 rings=vec2(0.);
+        if(uSurfaceRain>.001){
+          float open=smoothstep(-.19,-.025,worldPoint.y-roofHeightAt(worldPoint.xz));
+          rings=rainWaves(worldPoint.xz,uSurfaceTime)*open*uSurfaceRain;
+          n=normalize(n+vec3(rings.x,0.,rings.y)*.105);
+        }
         vec3 ray=reflect(normalize(worldPoint-cameraPosition),n);
         vec2 a=ray.xz/size,b=p/size;
         float A=dot(a,a),B=dot(a,b),C=dot(b,b)-1.;
@@ -413,6 +426,7 @@ function pondWater(p) {
         vec3 below=mix(vec3(.028,.088,.083),vec3(.122,.156,.092),edge);
         float grazing=1.-clamp(dot(n,normalize(cameraPosition-worldPoint)),0.,1.);
         vec3 color=mix(below,reflected*vec3(.84,.95,.87),.37+.55*pow(grazing,2.));
+        color+=vec3(.043,.056,.065)*dot(rings,vec2(.8,.45));
         color+=vec3(.008,.011,.009)*smoothstep(.73,.95,w1*.4+w2*.6)*(1.-grazing*.5);
         gl_FragColor=vec4(color,1.);
         #include <tonemapping_fragment>
@@ -421,12 +435,16 @@ function pondWater(p) {
   });
   const water = new THREE.Mesh(geometry, material);
   water.name = 'Reflections on Kyōyōchi Pond';
-  let cube;
+  let cube,
+    captureNeeded = true;
+  water.userData.invalidateReflection = () => {
+    captureNeeded = true;
+  };
   water.onBeforeRender = (renderer, scene, camera) => {
-    if (cube || !water.visible) return;
+    if (!captureNeeded || !water.visible) return;
     const eye = new THREE.Vector3().setFromMatrixPosition(camera.matrixWorld);
     if (Math.hypot(eye.x, eye.z - p.centerZ) > Math.max(17, p.depth * 0.79)) return;
-    cube = new THREE.WebGLCubeRenderTarget(256, {
+    cube ??= new THREE.WebGLCubeRenderTarget(256, {
       generateMipmaps: true,
       minFilter: THREE.LinearMipmapLinearFilter,
       type: THREE.UnsignedByteType,
@@ -440,6 +458,7 @@ function pondWater(p) {
       capture.update(renderer, scene);
       uniforms.skyMap.value = cube.texture;
       uniforms.captured.value = 1;
+      captureNeeded = false;
     } finally {
       water.visible = true;
     }
@@ -703,6 +722,7 @@ function makeDetails(group, p) {
       petal: 'Water lily flowers',
       pad: 'Water lily beds',
     }[kind];
+    if (kind === 'box') mesh.userData.weatherRoof = true;
     mesh.castShadow = kind !== 'pad';
     mesh.receiveShadow = true;
     group.add(mesh);

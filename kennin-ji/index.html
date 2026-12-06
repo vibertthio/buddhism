@@ -12,37 +12,45 @@
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="../ryoan-ji/garden.css" />
     <link rel="stylesheet" href="./site.css" />
+    <link rel="stylesheet" href="../garden-atlas/climate.css" />
     <script type="importmap">
       {
         "imports": {
           "three": "../ryoan-ji/vendor/three.module.min.js",
           "three/addons/": "../ryoan-ji/vendor/",
+          "../garden-atlas/climate-controls.js": "../garden-atlas/climate-controls.js?v=189313449350",
+          "../garden-atlas/climate.js": "../garden-atlas/climate.js?v=cb1a26edb443",
           "../garden-atlas/editor.js": "../garden-atlas/editor.js?v=0bc695e0cc77",
+          "../garden-atlas/foliage.js": "../garden-atlas/foliage.js?v=bf23e35b0c23",
           "../garden-atlas/navigation.js": "../garden-atlas/navigation.js?v=eac5145ccf90",
           "../garden-atlas/parameters.js": "../garden-atlas/parameters.js?v=511e5f34e1c3",
-          "../garden-atlas/scene.js": "../garden-atlas/scene.js?v=c2db9019827e",
-          "../garden-atlas/viewer-ui.js": "../garden-atlas/viewer-ui.js?v=c83c5beae98f",
+          "../garden-atlas/scene.js": "../garden-atlas/scene.js?v=f057b7b3d761",
+          "../garden-atlas/shelter.js": "../garden-atlas/shelter.js?v=351fc2f89c47",
+          "../garden-atlas/surfaces.js": "../garden-atlas/surfaces.js?v=2eb43d7222b8",
+          "../garden-atlas/viewer-ui.js": "../garden-atlas/viewer-ui.js?v=4b7895b3640b",
+          "../garden-atlas/weather.js": "../garden-atlas/weather.js?v=7be0aaa3fe13",
           "../ryoan-ji/architecture-defaults.js": "../ryoan-ji/architecture-defaults.js?v=82fd8bd7508b",
-          "../ryoan-ji/architecture.js": "../ryoan-ji/architecture.js?v=9569726671e1",
+          "../ryoan-ji/architecture.js": "../ryoan-ji/architecture.js?v=cae5c36a75db",
           "../ryoan-ji/garden-defaults.js": "../ryoan-ji/garden-defaults.js?v=a61ff60090b2",
-          "../ryoan-ji/garden.js": "../ryoan-ji/garden.js?v=c30752d2d128",
+          "../ryoan-ji/garden.js": "../ryoan-ji/garden.js?v=6aa449e97775",
           "../ryoan-ji/raking.js": "../ryoan-ji/raking.js?v=ba8270aa434f",
-          "./app.js": "./app.js?v=4fb000c652c0",
+          "./app.js": "./app.js?v=3a35c5908fcd",
           "./buildings.js": "./buildings.js?v=dd77e8b6bfc8",
-          "./config.js": "./config.js?v=4d66fc8eb38e",
+          "./config.js": "./config.js?v=25a6bacce341",
           "./dragons.js": "./dragons.js?v=991d4b69b359",
-          "./gardens.js": "./gardens.js?v=c84401024bd9",
-          "./layout.js": "./layout.js?v=d7c0af0b6502",
+          "./gardens.js": "./gardens.js?v=fe10ceb7b897",
+          "./layout.js": "./layout.js?v=05edc51b8e23",
+          "./moss.js": "./moss.js?v=d49c324c9caf",
           "./plan.js": "./plan.js?v=f3f122346f77",
-          "./planting.js": "./planting.js?v=c78df688b51a",
-          "./scene.js": "./scene.js?v=e3c52889479b",
+          "./planting.js": "./planting.js?v=6950e848b2af",
+          "./scene.js": "./scene.js?v=709e1156c621",
           "./stations.js": "./stations.js?v=841e141f0336",
           "./teahouse.js": "./teahouse.js?v=b2511f472789",
-          "./world.js": "./world.js?v=559fc5848d99"
+          "./world.js": "./world.js?v=c9a8569ab521"
         }
       }
     </script>
-    <script type="module" src="./app.js?v=4fb000c652c0"></script>
+    <script type="module" src="./app.js?v=3a35c5908fcd"></script>
   </head>
   <body>
     <header class="masthead">
@@ -68,6 +76,7 @@
         </div>
         <button class="primary vr" id="enter-vr"><i data-icon="headset"></i> Enter VR</button>
       </div>
+      <div id="climate-controls" class="climate-controls"></div>
       <div class="workbench">
         <section class="viewport" id="viewport" aria-label="Interactive 3D garden">
           <canvas
@@ -114,10 +123,6 @@
           <div class="place-detail">
             <h3 id="place-title">Four-sided moss court</h3>
             <p id="place-note"></p>
-          </div>
-          <div class="season" role="group" aria-label="Maple foliage">
-            <span>Maples</span><button data-season="summer" aria-pressed="true">Summer</button
-            ><button data-season="autumn" aria-pressed="false">Autumn</button>
           </div>
           <button id="edit" class="edit-button"><i data-icon="sliders"></i>Dimensions &amp; JSON</button>
         </aside>

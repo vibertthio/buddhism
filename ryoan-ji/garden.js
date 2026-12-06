@@ -167,6 +167,10 @@ function rockGeometry(stone) {
     'mineralSeed',
     new THREE.BufferAttribute(new Float32Array(positions.count).fill(random()), 1)
   );
+  // A broad cap follows the height of each individual stone, including low slabs.
+  const rise = new Float32Array(positions.count);
+  for (let i = 0; i < rise.length; i++) rise[i] = positions.getY(i) / stone.height;
+  geometry.setAttribute('stoneRise', new THREE.BufferAttribute(rise, 1));
   return geometry;
 }
 

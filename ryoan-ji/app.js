@@ -2,6 +2,8 @@ import { original, validateConfig } from './config.js';
 import { createEditor } from './editor.js';
 import { createPlan } from './plan.js';
 import { createStudio } from './studio.js';
+import { climateFromLink } from '../garden-atlas/climate.js';
+import { setupClimateControls } from '../garden-atlas/climate-controls.js';
 import { setupViewerUI } from '../garden-atlas/viewer-ui.js';
 const names = {
   veranda: ['Viewing veranda', '縁側'],
@@ -20,9 +22,12 @@ try {
 } catch {
   /* Fall back to the reference layout. */
 }
+config = climateFromLink(config, 'environment', location.search);
 const getConfig = () => structuredClone(config);
 const plan = createPlan(document.querySelector('#map'), (i) => studio.pick(i));
+const conditions = setupClimateControls(getConfig, (next) => studio.commit(next), 'environment');
 const ui = setupViewerUI({
+  onAvailability: conditions.setAvailable,
   views: names,
   first: 'veranda',
   onView: (name) => plan(config, name, studio.selected()),
@@ -31,6 +36,7 @@ function setConfig(input) {
   const next = validateConfig(input);
   ui.setConfig(next);
   config = next;
+  conditions.refresh(next);
   try {
     localStorage.setItem(storageKey, JSON.stringify(next));
   } catch {
@@ -50,6 +56,7 @@ window.ryoanji = Object.freeze({
   setConfig: studio.commit,
   reset: () => studio.commit(original),
   setView: ui.setView,
+  setClimate: conditions.setClimate,
   generate: (recipe, seed = 1) => studio.generate(recipe, seed),
   edit: (operation, stoneIndex, seed = 1) => studio.edit(operation, seed, stoneIndex),
 });

@@ -1,3 +1,5 @@
+import { sceneClimate } from '../garden-atlas/climate.js';
+import { plantGarden } from './planting.js';
 import { createSiteNavigation } from '../garden-atlas/navigation.js';
 import { createAtlasViewer } from '../garden-atlas/scene.js';
 import { createKenninji } from './world.js';
@@ -18,10 +20,31 @@ const route = {
 };
 const site = {
   firstStation: 'choon',
+  getClimate: (config) => sceneClimate(config.choon.season, config.atmosphere),
   far: 420,
   fogDensity: 0.004,
   navigation: (options) => createSiteNavigation({ ...options, route }),
-  builders: [{ name: 'precinct', keys: Object.keys(fields), build: createKenninji }],
+  builders: [
+    {
+      name: 'precinct',
+      keys: [
+        'choon.width',
+        'choon.depth',
+        'choon.stoneHeight',
+        'forms',
+        'daio',
+        'buildings',
+        'teahouse',
+        'precinct',
+      ],
+      build: createKenninji,
+    },
+    {
+      name: 'planting',
+      keys: Object.keys(fields),
+      build: (config) => plantGarden(config, siteLayout(config)),
+    },
+  ],
   shadowFrame(config, station) {
     const layout = siteLayout(config);
     if (station === 'plan') return { x: layout.axis, z: layout.sanmon.z * 0.44, size: layout.sanmon.z * 0.8 };

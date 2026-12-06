@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { addFallenLeaves, addWinterTwigs, leafPalette, winterForks } from '../garden-atlas/foliage.js';
+import { mossHeight } from './moss.js';
 
 export function sequence(seed) {
   let state = seed >>> 0;
@@ -8,10 +10,6 @@ export function sequence(seed) {
   };
 }
 const TAU = 2 * Math.PI;
-const summer = ['#173d2b', '#235938', '#2d6838', '#367841', '#4a8342', '#63974a', '#83a956', '#a3b96b'];
-const autumn = ['#623228', '#793524', '#983b24', '#b34c28', '#bf6124', '#d5792f', '#d99b3d', '#d5b347'];
-const pine = ['#263d32', '#2c4935', '#35533e', '#416746', '#58774e', '#687f56', '#81916b'];
-const camellia = ['#29412a', '#345439', '#436842', '#51764a', '#688653', '#86995f'];
 const leafOutline = [
   [0, -1],
   [0.11, -0.36],
@@ -34,12 +32,13 @@ const leafOutline = [
   [-0.48, -0.79],
   [-0.12, -0.34],
 ];
-function sprayMap(kind, red) {
+function sprayMap(kind, season, warmMaple) {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 256;
   const ctx = canvas.getContext('2d'),
     rand = sequence(kind === 'maple' ? 562 : kind === 'pine' ? 195 : 940);
-  const palette = kind === 'maple' ? (red ? autumn : summer) : kind === 'pine' ? pine : camellia;
+  const palette = leafPalette(kind, season, warmMaple);
+  const opening = kind === 'maple' && season === 'spring';
   const twig = (ax, ay, bx, by, width, ink) => {
     ctx.strokeStyle = ink;
     ctx.lineWidth = width;
@@ -55,24 +54,30 @@ function sprayMap(kind, red) {
       r = 58 + rand() * 44;
     const tx = 127 + Math.cos(az) * r,
       ty = 126 + Math.sin(az) * r * 0.8;
-    twig(128, 139, tx, ty, 1.3, kind === 'pine' ? '#665a3e' : '#5b593e');
-    for (let k = 0; k < 9; k++) {
+    twig(128, 139, tx, ty, 1.3, kind === 'pine' ? '#665a3e' : opening ? '#876c50' : '#5b593e');
+    if (opening) {
+      ctx.fillStyle = '#ca8f59';
+      ctx.beginPath();
+      ctx.ellipse(tx, ty, 2.1, 4.4, az + Math.PI / 2, 0, TAU);
+      ctx.fill();
+    }
+    for (let k = 0; k < (opening ? 4 : 9); k++) {
       const a = rand() * TAU,
         rp = rand() * 14;
       patches.push({
         x: tx + Math.cos(a) * rp,
         y: ty + Math.sin(a) * rp,
-        r: 5 + rand() * 9,
+        r: (5 + rand() * 9) * (opening ? 0.72 : 1),
         ink: palette[Math.floor(rand() * 3)],
       });
     }
-    for (let j = 0; j < 23; j++) {
+    for (let j = 0; j < (opening ? 13 : 23); j++) {
       const a = rand() * TAU,
         rad = Math.sqrt(rand()) * (16 + rand() * 13);
       fills.push({
         x: tx + Math.cos(a) * rad,
         y: ty + Math.sin(a) * rad,
-        s: 3.3 + rand() * 4.6,
+        s: (3.3 + rand() * 4.6) * (opening ? 0.78 : 1),
         az: a,
         index: Math.floor(rand() * 5),
         tier: i,
@@ -142,8 +147,11 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 export function plantGarden(config, layout) {
   const result = new THREE.Group();
   result.name = 'Maples, camellias and garden pines';
+  const season = config.choon.season || 'summer';
+  const winterTips = [],
+    leafFallTrees = [];
   const rand = sequence(25187),
-    leaves = { maple: [], pine: [], camellia: [] },
+    leaves = { maple: [], amberMaple: [], pine: [], camellia: [] },
     bark = [],
     dummy = new THREE.Object3D(),
     up = V(0, 1, 0),
@@ -177,7 +185,13 @@ export function plantGarden(config, layout) {
       leaves[kind].push([dummy.matrix.clone(), color.clone()]);
     }
   }
+  let mapleIndex = 0;
   function broadleaf(x, z, height, kind = 'maple', spread = 0.51, lean = 0, distant = false) {
+    const autumnMaple = season === 'autumn' && kind === 'maple';
+    const canopyKind = autumnMaple && mapleIndex++ % 3 === 1 ? 'amberMaple' : kind;
+    if (autumnMaple && Math.abs(x) < c.width / 2 && Math.abs(z) < c.depth / 2) {
+      leafFallTrees.push({ x, z, radius: height * spread * 1.25 });
+    }
     const pos = V(x, -0.04, z),
       tint = kind === 'maple' ? '#666555' : '#514838',
       r = height * (kind === 'maple' ? 0.021 : 0.022);
@@ -230,7 +244,8 @@ export function plantGarden(config, layout) {
         limb(crown, elbow, r * 0.29, tint);
         limb(elbow, out, r * 0.14, tint);
         const size = height * (distant ? 0.34 : 0.235) * (0.79 + rand() * 0.47);
-        spray(out, size, kind, 0.76 + (out.y / height) * 0.2);
+        if (season === 'winter' && kind === 'maple') winterForks(winterTips, elbow, out, size * 0.45);
+        spray(out, size, canopyKind, 0.76 + (out.y / height) * 0.2);
         if (!distant) {
           const fork = V(
             elbow.x + Math.cos(az + 0.72) * run * 0.59,
@@ -238,7 +253,8 @@ export function plantGarden(config, layout) {
             elbow.z + Math.sin(az + 0.72) * run * 0.59
           );
           limb(elbow, fork, r * 0.12, tint);
-          spray(fork, size * 0.89, kind, 0.84 + rand() * 0.13);
+          if (season === 'winter' && kind === 'maple') winterForks(winterTips, elbow, fork, size * 0.32);
+          spray(fork, size * 0.89, canopyKind, 0.84 + rand() * 0.13);
         }
       }
     }
@@ -389,13 +405,25 @@ export function plantGarden(config, layout) {
   );
   const plane = new THREE.PlaneGeometry();
   for (const [kind, items] of Object.entries(leaves)) {
-    const map = sprayMap(kind, config.choon.season === 'autumn');
-    batch(
-      kind + ' canopy',
-      plane,
-      new THREE.MeshBasicMaterial({ map, side: THREE.DoubleSide, alphaTest: 0.33, alphaToCoverage: true }),
-      items
-    );
+    if (!items.length || (season === 'winter' && kind === 'maple')) continue;
+    const warmMaple = kind === 'amberMaple';
+    const map = sprayMap(warmMaple ? 'maple' : kind, season, warmMaple);
+    const material = new THREE.MeshBasicMaterial({
+      map,
+      side: THREE.DoubleSide,
+      alphaTest: 0.33,
+      alphaToCoverage: true,
+    });
+    material.userData.weatherSurface = 'foliage';
+    batch(kind + ' canopy', plane, material, items);
+  }
+  addWinterTwigs(result, winterTips);
+  if (leafFallTrees.length) {
+    const courtyardFloor = (x, z) => {
+      if (Math.abs(x) > c.width / 2 - 0.09 || Math.abs(z) > c.depth / 2 - 0.09) return null;
+      return mossHeight(c, x, z);
+    };
+    addFallenLeaves(result, leafFallTrees, courtyardFloor, sequence(76549), 72);
   }
   return result;
 }

@@ -215,6 +215,10 @@ class Joinery {
       geometry.computeBoundingSphere();
       const mesh = new THREE.Mesh(geometry, this.materials[kind]);
       mesh.name = kind;
+      if (kind === 'roof' || kind === 'tile' || kind === 'teaRoof') mesh.userData.weatherRoof = true;
+      if (kind === 'water') mesh.material.userData.weatherSurface = 'pool';
+      if (['tatami', 'matEdge', 'mural', 'paint', 'paper', 'dragons', 'trickle'].includes(kind))
+        mesh.material.userData.weatherSurface = 'sheltered';
       mesh.castShadow = mesh.receiveShadow = true;
       group.add(mesh);
     }

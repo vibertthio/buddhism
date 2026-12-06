@@ -64,7 +64,7 @@ The starting model follows the documented 250 m² gravel bed and the five stone 
 
 [Explore Kennin-ji](https://vibertthio.com/buddhism/kennin-ji/). Walk the galleries around Chōon-tei and the ○△□ Garden, look out over Daiō-en from the hōjō, then visit the Tōyōbō tea garden, Dharma hall and Sanmon gate. The temple overview and clickable precinct plan connect the viewpoints. Desktop, touch and immersive navigation share the same scene.
 
-Switch the maples between summer and autumn or use **Dimensions & JSON** to adjust the gardens, galleries, tea room and main buildings. Coordinates here use +X east and +Z south, in metres. The field notes credit the temple map, visitor plan and the Smithsonian’s public-domain Sōtatsu paintings adapted for the model’s Dharma hall ceiling. Kennin-ji’s actual ceiling is Junsaku Koizumi’s 2002 twin-dragon painting. The precinct dimensions are interpretive.
+Use **Dimensions & JSON** to adjust the gardens, galleries, tea room and main buildings. Coordinates here use +X east and +Z south, in metres. The field notes credit the temple map, visitor plan and the Smithsonian’s public-domain Sōtatsu paintings adapted for the model’s Dharma hall ceiling. Kennin-ji’s actual ceiling is Junsaku Koizumi’s 2002 twin-dragon painting. The precinct dimensions are interpretive.
 
 ```js
 const temple = window.kenninji.getConfig();
@@ -72,4 +72,15 @@ temple.choon.season = 'autumn';
 temple.forms.ringRadius = 1.8;
 window.kenninji.setConfig(temple);
 window.kenninji.setView('forms');
+```
+
+### Seasons and weather at both temples
+
+**Season** changes the deciduous trees and **Weather** sets the sky and precipitation. With **Seasonal** weather, selecting winter brings snow. You can also choose clear skies, overcast, mist, rain or snow in any season. Rain and snowfall can be paused, and start paused for visitors who prefer reduced motion.
+
+The address bar and the link to the other temple carry your chosen season and weather. Try [snow at Ryōan-ji](https://vibertthio.com/buddhism/ryoan-ji/?season=winter&weather=snow) or [autumn rain at Kennin-ji](https://vibertthio.com/buddhism/kennin-ji/?season=autumn&weather=rain). Both viewers also accept `setClimate` in the browser console.
+
+```js
+window.ryoanji.setClimate({ season: 'winter', weather: 'snow' });
+window.kenninji.setClimate({ season: 'summer', weather: 'mist' });
 ```

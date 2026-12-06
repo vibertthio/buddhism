@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { createWeather } from './weather.js';
 
 function release(group) {
   const resources = new Set();
@@ -45,14 +46,15 @@ export function createAtlasViewer(
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#cbd3bf');
   scene.fog = new THREE.FogExp2('#c7cfbe', site.fogDensity ?? 0.01);
-  scene.add(new THREE.HemisphereLight(0xecf1f3, 0xa7a89a, 1.65));
+  const hemisphere = new THREE.HemisphereLight(0xecf1f3, 0xa7a89a, 1.65);
   const sun = new THREE.DirectionalLight(0xfff3df, 2.1);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.bias = -0.0003;
   sun.shadow.normalBias = 0.025;
-  scene.add(sun, sun.target);
+  scene.add(hemisphere, sun, sun.target);
   const camera = new THREE.PerspectiveCamera(55, 1, 0.045, site.far || 180);
+  const weather = createWeather({ scene, camera, sun, hemisphere, fogDensity: scene.fog.density });
   let lightingConfig = config;
   let currentView = site.firstStation;
   function frameShadows() {
@@ -90,9 +92,14 @@ export function createAtlasViewer(
     dirty = true,
     ready = false,
     lastTime = 0;
+  function valueAt(input, key) {
+    return key.split('.').reduce((value, property) => value[property], input);
+  }
   function setConfig(next) {
     const changes = site.builders.filter(
-      (b) => !previous || b.keys.some((key) => JSON.stringify(previous[key]) !== JSON.stringify(next[key]))
+      (b) =>
+        !previous ||
+        b.keys.some((key) => JSON.stringify(valueAt(previous, key)) !== JSON.stringify(valueAt(next, key)))
     );
     const replacements = new Map();
     try {
@@ -107,6 +114,7 @@ export function createAtlasViewer(
       scene.add(group);
     }
     lightingConfig = next;
+    weather.configure(site.getClimate(next), active.values(), replacements.values());
     frameShadows();
     nav.setConfig(next);
     previous = next;
@@ -148,11 +156,14 @@ export function createAtlasViewer(
   const lastWorld = new THREE.Matrix4(),
     lastProjection = new THREE.Matrix4();
   renderer.setAnimationLoop((time) => {
-    nav.update(lastTime ? (time - lastTime) / 1000 : 0);
+    const dt = lastTime ? (time - lastTime) / 1000 : 0;
+    nav.update(dt);
     lastTime = time;
     camera.updateWorldMatrix(true, false);
+    const movingWeather = weather.update(dt, camera);
     if (
       renderer.xr.isPresenting ||
+      movingWeather ||
       dirty ||
       !lastWorld.equals(camera.matrixWorld) ||
       !lastProjection.equals(camera.projectionMatrix)
